@@ -19,7 +19,7 @@ class GranularCORSMiddleware(BaseHTTPMiddleware):
                 response.headers["Access-Control-Allow-Origin"] = "*"
                 response.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
             elif path.startswith("/events"):
-                response.headers["Access-Control-Allow-Origin"] = settings.COURSE_BACKEND_URL
+                response.headers["Access-Control-Allow-Origin"] = settings.COURSE_SERVICE_URL
                 response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
             
             response.headers["Access-Control-Allow-Headers"] = "*"
@@ -33,7 +33,7 @@ class GranularCORSMiddleware(BaseHTTPMiddleware):
             response.headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
             response.headers["Access-Control-Allow-Headers"] = "*"
         elif path.startswith("/events"):
-            response.headers["Access-Control-Allow-Origin"] = settings.COURSE_BACKEND_URL
+            response.headers["Access-Control-Allow-Origin"] = settings.COURSE_SERVICE_URL
             response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
             response.headers["Access-Control-Allow-Headers"] = "*"
             

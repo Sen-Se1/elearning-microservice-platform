@@ -121,7 +121,7 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
  */
 userSchema.post("init", function (doc) {
   if (doc.profile?.avatar && !doc.profile.avatar.startsWith("http")) {
-    const baseUrl = process.env.USER_BACKEND_URL || "http://localhost:8002";
+    const baseUrl = process.env.USER_SERVICE_URL || "http://localhost:8002";
     doc.profile.avatar = `${baseUrl}${doc.profile.avatar}`;
   }
 });

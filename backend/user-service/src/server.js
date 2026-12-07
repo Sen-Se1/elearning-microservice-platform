@@ -28,9 +28,9 @@ app.use(express.json({ limit: "20kb" }));
 app.use(mongoSanitize());
 app.use(xss());
 
-if (process.env.USER_BACKEND_ENV === "development") {
+if (process.env.USER_SERVICE_ENV === "development") {
   app.use(morgan("dev"));
-  console.log(`mode: ${process.env.USER_BACKEND_ENV}`);
+  console.log(`mode: ${process.env.USER_SERVICE_ENV}`);
 }
 
 app.use("/api", globalLimiter);
@@ -45,7 +45,7 @@ app.all("*", (req, res, next) => {
 // Global error handling middleware for express
 app.use(globalError);
 
-const PORT = process.env.USER_BACKEND_PORT || 8002;
+const PORT = process.env.USER_SERVICE_PORT || 8002;
 const server = app.listen(PORT, () => {
   console.log(`Application running on port ${PORT}`);
 });

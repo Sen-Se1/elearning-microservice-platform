@@ -29,8 +29,8 @@ services:
     build: ./backend/user-service
     container_name: user-service
     environment:
-      - USER_BACKEND_ENV=${USER_BACKEND_ENV}
-      - USER_BACKEND_PORT=${USER_BACKEND_PORT}
+      - USER_SERVICE_ENV=${USER_SERVICE_ENV}
+      - USER_SERVICE_PORT=${USER_SERVICE_PORT}
       - MONGODB_URI=${MONGODB_URI}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
       - JWT_EXPIRE_TIME=${JWT_EXPIRE_TIME}
@@ -39,7 +39,7 @@ services:
       - EMAIL_PORT=${EMAIL_PORT}
       - EMAIL_USER=${EMAIL_USER}
       - EMAIL_PASSWORD=${EMAIL_PASSWORD}
-      - USER_BACKEND_URL=${USER_BACKEND_URL}
+      - USER_SERVICE_URL=${USER_SERVICE_URL}
       - PUBLIC_FRONTEND_URL=${PUBLIC_FRONTEND_URL}
       - APP_NAME=${APP_NAME}
       - APP_VERSION=${APP_VERSION}
@@ -52,7 +52,7 @@ services:
     build: ./backend/course-service
     container_name: course-service
     environment:
-      - COURSE_BACKEND_PORT=${COURSE_BACKEND_PORT}
+      - COURSE_SERVICE_PORT=${COURSE_SERVICE_PORT}
       - POSTGRES_URL=${POSTGRES_URL}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
       - JWT_EXPIRE_TIME=${JWT_EXPIRE_TIME}
@@ -80,7 +80,7 @@ services:
       - APP_NAME=${APP_NAME}
       - APP_VERSION=${APP_VERSION}
       - LOG_LEVEL=${LOG_LEVEL}
-      - ANALYTICS_BACKEND_PORT=${ANALYTICS_BACKEND_PORT}
+      - ANALYTICS_SERVICE_PORT=${ANALYTICS_SERVICE_PORT}
       - POSTGRES_URL=${POSTGRES_URL}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
       - JWT_EXPIRE_TIME=${JWT_EXPIRE_TIME}
@@ -88,7 +88,7 @@ services:
       - REDIS_HOST=${REDIS_HOST}
       - REDIS_PORT=${REDIS_PORT}
       - REDIS_TTL_SECONDS=${REDIS_TTL_SECONDS}
-      - COURSE_BACKEND_URL=${COURSE_BACKEND_URL}
+      - COURSE_SERVICE_URL=${COURSE_SERVICE_URL}
     depends_on:
       postgres:
         condition: service_healthy

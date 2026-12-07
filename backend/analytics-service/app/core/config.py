@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     # App Settings
     APP_NAME: str = Field(default="Analytics Service")
     LOG_LEVEL: str = Field(default="INFO")
-    ANALYTICS_BACKEND_PORT: int = 8003
+    ANALYTICS_SERVICE_PORT: int = 8003
     
     # Database Settings
     POSTGRES_URL: str
@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     REDIS_TTL_SECONDS: int = 60
     
     # Analytics Backend URL (for CORS and internal communication)
-    COURSE_BACKEND_URL: str = Field(default="http://course-service:8001")
+    COURSE_SERVICE_URL: str = Field(default="http://course-service:8001")
 
     # Configuration for loading from .env
     model_config = SettingsConfigDict(
