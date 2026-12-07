@@ -167,6 +167,7 @@ services:
       - N8N_PROTOCOL=${N8N_PROTOCOL}
       - NODE_ENV=${NODE_ENV}
       - WEBHOOK_URL=${WEBHOOK_URL}
+      - N8N_SECURE_COOKIE=${N8N_SECURE_COOKIE:-false}
     volumes:
       - n8n_data:/home/node/.n8n
     networks:
