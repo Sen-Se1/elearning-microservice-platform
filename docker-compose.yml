@@ -111,6 +111,7 @@ services:
       - NVIDIA_BASE_URL=${NVIDIA_BASE_URL:-https://integrate.api.nvidia.com/v1}
       - COURSE_SERVICE_URL=${COURSE_SERVICE_URL}
       - ANALYTICS_SERVICE_URL=${ANALYTICS_SERVICE_URL}
+      - AI_TUTOR_SERVICE_PORT=${AI_TUTOR_SERVICE_PORT}
     networks:
       - learning-platform
 
