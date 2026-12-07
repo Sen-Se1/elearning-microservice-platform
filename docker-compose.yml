@@ -173,7 +173,10 @@ services:
       - learning-platform
 
   learning-portal:
-    build: ./learning-portal
+    build:
+      context: ./learning-portal
+      args:
+        - NEXT_PUBLIC_GATEWAY_URL=${NEXT_PUBLIC_GATEWAY_URL}
     container_name: learning-portal
     environment:
       - NEXT_PUBLIC_USER_SERVICE_URL=${NEXT_PUBLIC_USER_SERVICE_URL}

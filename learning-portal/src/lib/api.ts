@@ -1,11 +1,10 @@
 import axios from 'axios';
 import Cookies from 'js-cookie';
+import { getGatewayBaseUrl } from './utils';
 
 // All API calls route through the API gateway (nginx) so the browser can reach them
 // without exposing individual service ports.
-const GATEWAY_URL = typeof window === 'undefined'
-  ? (process.env.NEXT_PUBLIC_GATEWAY_URL || 'http://api-gateway:8000')
-  : (process.env.NEXT_PUBLIC_GATEWAY_URL || 'http://localhost');
+const GATEWAY_URL = getGatewayBaseUrl();
 
 const USER_SERVICE_URL = `${GATEWAY_URL}/api/v1/users`;
 const COURSE_SERVICE_URL = `${GATEWAY_URL}/api/v1`;
