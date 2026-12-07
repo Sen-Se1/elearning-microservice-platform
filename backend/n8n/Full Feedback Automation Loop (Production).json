@@ -7,15 +7,15 @@
         "path": "feedback",
         "options": {}
       },
-      "id": "4903566c-d232-409c-a67c-d42060f81b56",
+      "id": "75819854-09e4-4c85-8505-2c173e2c6e57",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1,
       "position": [
-        -80,
+        0,
         0
       ],
-      "webhookId": "bb4607c1-32de-4fa2-bc44-453724326764"
+      "webhookId": "124ef028-3250-480f-83c1-21532278e6b5"
     },
     {
       "parameters": {
@@ -31,12 +31,12 @@
         },
         "options": {}
       },
-      "id": "de58f736-eb2c-49e6-804e-08102ee84476",
+      "id": "5c27dbc3-6ffb-41ce-aaa3-1612fc6dc16b",
       "name": "Enrich Course Data",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
       "position": [
-        128,
+        208,
         0
       ]
     },
@@ -55,12 +55,12 @@
         },
         "options": {}
       },
-      "id": "54450a38-1710-4937-9c66-f43c1770d18b",
+      "id": "7043244c-9939-4e47-9350-67c49a50be7c",
       "name": "Storage (Update DB)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
       "position": [
-        608,
+        688,
         0
       ]
     },
@@ -68,9 +68,9 @@
       "parameters": {
         "modelId": {
           "__rl": true,
-          "value": "models/gemini-2.5-flash",
+          "value": "models/gemini-3.5-flash-lite",
           "mode": "list",
-          "cachedResultName": "Gemini 2.5 Flash"
+          "cachedResultName": "Gemini 3.5 Flash Lite"
         },
         "messages": {
           "values": [
@@ -85,14 +85,14 @@
       "type": "@n8n/n8n-nodes-langchain.googleGemini",
       "typeVersion": 1.2,
       "position": [
-        304,
+        384,
         0
       ],
-      "id": "bcbb32f0-2f00-473f-bf57-dbad573e0ef0",
+      "id": "23d4fa3f-229d-4e58-9357-0174cb2e2468",
       "name": "Message a model",
       "credentials": {
         "googlePalmApi": {
-          "id": "7MpNC3yh5wwPTuLB",
+          "id": "lqE2zT1WmQjOk9eD",
           "name": "Google Gemini(PaLM) Api account"
         }
       }
@@ -108,15 +108,15 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1008,
+        1088,
         0
       ],
-      "id": "af903a9d-7d90-4a8c-9b2c-84f370313288",
+      "id": "f6466bed-f6d6-4134-84f7-22e2f3643d0a",
       "name": "Send an Email",
-      "webhookId": "dd6c5890-e822-4b13-b6e8-5623ff74e2fd",
+      "webhookId": "fbdc3a28-e30b-463b-bcd6-2d1d9ed54abf",
       "credentials": {
         "smtp": {
-          "id": "F70oJuQPXgEtKUaC",
+          "id": "j297jGy8opi9Q3iT",
           "name": "SMTP account"
         }
       }
@@ -126,12 +126,12 @@
         "url": "=http://user-service:8002/api/v1/users/{{ $('Enrich Course Data').item.json.instructor_id }}",
         "options": {}
       },
-      "id": "5be2a785-2eca-454f-8453-e285cfd96bb4",
+      "id": "5ab818ee-e273-43cb-a5e2-23c72e0f37d4",
       "name": "Get Instructor Info",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
       "position": [
-        800,
+        880,
         0
       ]
     }
@@ -199,12 +199,12 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "254f026e-fe90-4255-8fde-e2876c2d0388",
+  "versionId": "e0c63850-f583-42c1-9815-4f5301fa30ae",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "3bd3c3751bfe902d8ce6ab1beeb071163621f210f5f644367d9e8ba44105f2f6"
+    "instanceId": "f2a3cda98b78aa539254b8839ed0dd07067d77e4fea30eac8a24d571a2ef371e"
   },
   "nodeGroups": [],
-  "id": "MNDNsRhZinI9R4m4",
+  "id": "EG2ebiHqficlrFDo",
   "tags": []
 }
