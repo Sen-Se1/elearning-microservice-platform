@@ -34,7 +34,7 @@ async def chat(request: ChatRequest, current_user: Optional[dict] = Depends(get_
             except: pass
 
         content = await llm_service.get_chat_response(request, context=context)
-        return ChatResponse(content=content, model=settings.GEMINI_MODEL)
+        return ChatResponse(content=content, model=settings.NVIDIA_MODEL)
     except Exception as e:
         logger.exception("Error in chat endpoint")
         raise HTTPException(status_code=500, detail=str(e))

@@ -28,23 +28,21 @@ services:
   user-service:
     build: ./backend/user-service
     container_name: user-service
-    # ports:
-    #   - "8002:8002"
     environment:
-      - USER_BACKEND_ENV=development
-      - USER_BACKEND_PORT=8002
-      - MONGODB_URI=mongodb://mongo:27017/learning_platform
-      - JWT_SECRET_KEY=your-secret-key-change-in-production
-      - JWT_EXPIRE_TIME=199d
-      - JWT_ALGORITHM=HS256
-      - EMAIL_HOST=smtp.gmail.com
-      - EMAIL_PORT=465
-      - EMAIL_USER=houssemmbarki615@gmail.com
-      - EMAIL_PASSWORD=bdajydfdkkngywrs
-      - USER_BACKEND_URL=http://user-service:8002
-      - PUBLIC_FRONTEND_URL=http://localhost
-      - APP_NAME=Learning Portal
-      - APP_VERSION=1.0.0
+      - USER_BACKEND_ENV=${USER_BACKEND_ENV}
+      - USER_BACKEND_PORT=${USER_BACKEND_PORT}
+      - MONGODB_URI=${MONGODB_URI}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_EXPIRE_TIME=${JWT_EXPIRE_TIME}
+      - JWT_ALGORITHM=${JWT_ALGORITHM}
+      - EMAIL_HOST=${EMAIL_HOST}
+      - EMAIL_PORT=${EMAIL_PORT}
+      - EMAIL_USER=${EMAIL_USER}
+      - EMAIL_PASSWORD=${EMAIL_PASSWORD}
+      - USER_BACKEND_URL=${USER_BACKEND_URL}
+      - PUBLIC_FRONTEND_URL=${PUBLIC_FRONTEND_URL}
+      - APP_NAME=${APP_NAME}
+      - APP_VERSION=${APP_VERSION}
     depends_on:
       - mongo
     networks:
@@ -53,21 +51,19 @@ services:
   course-service:
     build: ./backend/course-service
     container_name: course-service
-    # ports:
-    #   - "8001:8001"
     environment:
-      - COURSE_BACKEND_PORT=8001
-      - POSTGRES_URL=postgresql://learning_user:learning_password@postgres:5432/learning_platform
-      - JWT_SECRET_KEY=your-secret-key-change-in-production
-      - JWT_EXPIRE_TIME=199d
-      - JWT_ALGORITHM=HS256
-      - UPLOAD_DIR=./upload
-      - BASE_URL=http://localhost:8001
-      - APP_NAME=Learning Portal
-      - APP_VERSION=1.0.0
+      - COURSE_BACKEND_PORT=${COURSE_BACKEND_PORT}
+      - POSTGRES_URL=${POSTGRES_URL}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_EXPIRE_TIME=${JWT_EXPIRE_TIME}
+      - JWT_ALGORITHM=${JWT_ALGORITHM}
+      - UPLOAD_DIR=${UPLOAD_DIR}
+      - BASE_URL=${BASE_URL}
+      - APP_NAME=${APP_NAME}
+      - APP_VERSION=${APP_VERSION}
       - DEBUG=${DEBUG:-false}
-      - ANALYTICS_SERVICE_URL=http://analytics-service:8003
-      - N8N_FEEDBACK_WEBHOOK_URL=http://n8n:5678/webhook/feedback
+      - ANALYTICS_SERVICE_URL=${ANALYTICS_SERVICE_URL}
+      - N8N_FEEDBACK_WEBHOOK_URL=${N8N_FEEDBACK_WEBHOOK_URL}
     depends_on:
       postgres:
         condition: service_healthy
@@ -80,21 +76,19 @@ services:
   analytics-service:
     build: ./backend/analytics-service
     container_name: analytics-service
-    # ports:
-    #   - "8003:8003"
     environment:
-      - APP_NAME=Learning Portal
-      - APP_VERSION=1.0.0
-      - LOG_LEVEL=INFO
-      - ANALYTICS_BACKEND_PORT=8003
-      - POSTGRES_URL=postgresql://learning_user:learning_password@postgres:5432/learning_platform
-      - JWT_SECRET_KEY=your-secret-key-change-in-production
-      - JWT_EXPIRE_TIME=199d
-      - JWT_ALGORITHM=HS256
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
-      - REDIS_TTL_SECONDS=60
-      - COURSE_BACKEND_URL=http://course-service:8001
+      - APP_NAME=${APP_NAME}
+      - APP_VERSION=${APP_VERSION}
+      - LOG_LEVEL=${LOG_LEVEL}
+      - ANALYTICS_BACKEND_PORT=${ANALYTICS_BACKEND_PORT}
+      - POSTGRES_URL=${POSTGRES_URL}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_EXPIRE_TIME=${JWT_EXPIRE_TIME}
+      - JWT_ALGORITHM=${JWT_ALGORITHM}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_TTL_SECONDS=${REDIS_TTL_SECONDS}
+      - COURSE_BACKEND_URL=${COURSE_BACKEND_URL}
     depends_on:
       postgres:
         condition: service_healthy
@@ -106,28 +100,25 @@ services:
   ai-tutor-service:
     build: ./backend/ai-tutor-service
     container_name: ai-tutor-service
-    # ports:
-    #   - "8004:8004"
     environment:
-      - APP_NAME=AI Tutor Service
-      - APP_VERSION=1.0.0
-      - DEBUG=true
-      - JWT_SECRET_KEY=your-secret-key-change-in-production
-      - JWT_ALGORITHM=HS256
-      - GEMINI_API_KEY=AQ.Ab8RN6IDDSvhNft45S6oIzG6FVxGKfg4LY9EIY4e-A2jCDyKWw
-      - GEMINI_MODEL=gemini-3.5-flash-lite
-      - COURSE_SERVICE_URL=http://course-service:8001
-      - ANALYTICS_SERVICE_URL=http://analytics-service:8003
+      - APP_NAME=${APP_NAME}
+      - APP_VERSION=${APP_VERSION}
+      - DEBUG=${DEBUG}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_ALGORITHM=${JWT_ALGORITHM}
+      - NVIDIA_API_KEY=${NVIDIA_API_KEY}
+      - NVIDIA_MODEL=${NVIDIA_MODEL:-nvidia/nemotron-3.5-super-vl-120b-a12b}
+      - NVIDIA_BASE_URL=${NVIDIA_BASE_URL:-https://integrate.api.nvidia.com/v1}
+      - COURSE_SERVICE_URL=${COURSE_SERVICE_URL}
+      - ANALYTICS_SERVICE_URL=${ANALYTICS_SERVICE_URL}
     networks:
       - learning-platform
 
   mongo:
     image: mongo:7-jammy
     container_name: mongo
-    # ports:
-    #   - "27018:27017"
     environment:
-      - MONGO_INITDB_DATABASE=learning_platform
+      - MONGO_INITDB_DATABASE=${MONGO_INITDB_DATABASE}
     volumes:
       - mongo_data:/data/db
     networks:
@@ -136,12 +127,10 @@ services:
   postgres:
     image: postgres:15-alpine
     container_name: postgres
-    # ports:
-    #   - "5432:5432"
     environment:
-      - POSTGRES_USER=learning_user
-      - POSTGRES_PASSWORD=learning_password
-      - POSTGRES_DB=learning_platform
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -156,8 +145,6 @@ services:
   redis:
     image: redis:7-alpine
     container_name: redis
-    # ports:
-    #   - "6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -174,11 +161,11 @@ services:
     ports:
       - "5678:5678"
     environment:
-      - N8N_HOST=localhost
-      - N8N_PORT=5678
-      - N8N_PROTOCOL=http
-      - NODE_ENV=production
-      - WEBHOOK_URL=http://localhost:5678/
+      - N8N_HOST=${N8N_HOST}
+      - N8N_PORT=${N8N_PORT}
+      - N8N_PROTOCOL=${N8N_PROTOCOL}
+      - NODE_ENV=${NODE_ENV}
+      - WEBHOOK_URL=${WEBHOOK_URL}
     volumes:
       - n8n_data:/home/node/.n8n
     networks:
@@ -187,14 +174,12 @@ services:
   learning-portal:
     build: ./learning-portal
     container_name: learning-portal
-    # ports:
-    #   - "3000:3000"
     environment:
-      - NEXT_PUBLIC_USER_SERVICE_URL=http://user-service:8002
-      - NEXT_PUBLIC_COURSE_SERVICE_URL=http://course-service:8001
-      - NEXT_PUBLIC_ANALYTICS_SERVICE_URL=http://analytics-service:8003
-      - NEXT_PUBLIC_AI_TUTOR_SERVICE_URL=http://ai-tutor-service:8004
-      - NEXT_PUBLIC_GATEWAY_URL=http://localhost
+      - NEXT_PUBLIC_USER_SERVICE_URL=${NEXT_PUBLIC_USER_SERVICE_URL}
+      - NEXT_PUBLIC_COURSE_SERVICE_URL=${NEXT_PUBLIC_COURSE_SERVICE_URL}
+      - NEXT_PUBLIC_ANALYTICS_SERVICE_URL=${NEXT_PUBLIC_ANALYTICS_SERVICE_URL}
+      - NEXT_PUBLIC_AI_TUTOR_SERVICE_URL=${NEXT_PUBLIC_AI_TUTOR_SERVICE_URL}
+      - NEXT_PUBLIC_GATEWAY_URL=${NEXT_PUBLIC_GATEWAY_URL}
     depends_on:
       - user-service
       - course-service

@@ -1,13 +1,18 @@
-import httpx
 import base64
-import mimetypes
+import io
 import logging
-from typing import Tuple, List, Dict, Optional, Any
+import mimetypes
+from typing import Any, Dict, List, Optional, Tuple
+
+import httpx
+from pypdf import PdfReader
+
 from ..core.config import settings
 
 logger = logging.getLogger(__name__)
 
-MAX_INLINE_BYTES = 15 * 1024 * 1024  # 15 MB Gemini inline limit
+MAX_INLINE_BYTES = 15 * 1024 * 1024  # 15 MB inline media limit
+MAX_TEXT_CHARS = 60000
 
 
 class LessonContentService:
@@ -89,73 +94,57 @@ class LessonContentService:
 
                 file_bytes = resp.content
                 file_size = len(file_bytes)
+                lower_url = raw_url.lower()
                 logger.info(f"Downloaded lesson file ({content_type}): {file_size} bytes")
 
                 # 1. Text file
-                if content_type == "text" or raw_url.endswith(".txt") or raw_url.endswith(".md"):
+                if content_type == "text" or lower_url.endswith(".txt") or lower_url.endswith(".md"):
                     try:
                         text_content = file_bytes.decode("utf-8", errors="ignore").strip()
-                        # Limit text to 60k chars to stay safe
-                        context_lines.append(f"\n--- LESSON TEXT CONTENT ---\n{text_content[:60000]}\n--- END LESSON CONTENT ---")
+                        context_lines.append(f"\n--- LESSON TEXT CONTENT ---\n{text_content[:MAX_TEXT_CHARS]}\n--- END LESSON CONTENT ---")
                     except Exception as e:
                         logger.warning(f"Failed to decode text file: {e}")
 
-                # 2. PDF Document
-                elif content_type == "pdf" or raw_url.endswith(".pdf"):
-                    if file_size <= MAX_INLINE_BYTES:
-                        b64_pdf = base64.b64encode(file_bytes).decode("utf-8")
-                        inline_parts.append({
-                            "inline_data": {
-                                "mime_type": "application/pdf",
-                                "data": b64_pdf
-                            }
-                        })
-                        context_lines.append("\nThe full PDF document for this lesson is attached. Generate questions based on the key facts, formulas, principles, and concepts inside this PDF.")
-                    else:
-                        context_lines.append(f"\nThe lesson PDF '{title}' covers topics in {course_title}. File size exceeds direct inline attachment ({file_size} bytes).")
+                # 2. PDF Document (extract text for OpenAI-compatible LLM)
+                elif content_type == "pdf" or lower_url.endswith(".pdf"):
+                    try:
+                        reader = PdfReader(io.BytesIO(file_bytes))
+                        extracted_pages = [page.extract_text() or "" for page in reader.pages]
+                        pdf_text = "\n".join(p.strip() for p in extracted_pages if p.strip()).strip()
+                        if pdf_text:
+                            context_lines.append(
+                                f"\n--- LESSON PDF CONTENT ---\n{pdf_text[:MAX_TEXT_CHARS]}\n--- END LESSON CONTENT ---"
+                            )
+                        else:
+                            context_lines.append(
+                                f"\nThe lesson PDF '{title}' covers topics in {course_title} (no extractable text found)."
+                            )
+                    except Exception as e:
+                        logger.warning(f"Failed to extract text from PDF {resolved_url}: {e}")
+                        context_lines.append(f"\nThe lesson PDF '{title}' covers topics in {course_title}.")
 
-                # 3. Image
-                elif content_type == "image" or any(raw_url.endswith(ext) for ext in [".png", ".jpg", ".jpeg", ".webp", ".gif"]):
+                # 3. Image (OpenAI vision image_url format for Nemotron VL)
+                elif content_type == "image" or any(lower_url.endswith(ext) for ext in [".png", ".jpg", ".jpeg", ".webp", ".gif"]):
                     if file_size <= MAX_INLINE_BYTES:
                         mime_type = mimetypes.guess_type(raw_url)[0] or "image/png"
                         b64_img = base64.b64encode(file_bytes).decode("utf-8")
                         inline_parts.append({
-                            "inline_data": {
-                                "mime_type": mime_type,
-                                "data": b64_img
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:{mime_type};base64,{b64_img}"
                             }
                         })
                         context_lines.append("\nThe diagram/image for this lesson is attached. Generate questions testing the student's understanding of the visual elements, steps, labels, or content in the image.")
-
-                # 4. Audio
-                elif content_type == "audio" or any(raw_url.endswith(ext) for ext in [".mp3", ".wav", ".ogg", ".aac", ".m4a"]):
-                    if file_size <= MAX_INLINE_BYTES:
-                        mime_type = "audio/mp3" if raw_url.endswith(".mp3") else (mimetypes.guess_type(raw_url)[0] or "audio/mp3")
-                        b64_audio = base64.b64encode(file_bytes).decode("utf-8")
-                        inline_parts.append({
-                            "inline_data": {
-                                "mime_type": mime_type,
-                                "data": b64_audio
-                            }
-                        })
-                        context_lines.append("\nThe audio recording for this lesson is attached. Generate questions testing the student's understanding of the spoken content and ideas discussed in this audio.")
                     else:
-                        context_lines.append(f"\nThis is an audio lesson titled '{title}' in course '{course_title}' (Duration: {lesson.get('duration_minutes', 0)}m). File size: {file_size} bytes.")
+                        context_lines.append(f"\nThe lesson image '{title}' covers topics in {course_title}. File size exceeds inline attachment limit ({file_size} bytes).")
 
-                # 5. Video
-                elif content_type == "video" or any(raw_url.endswith(ext) for ext in [".mp4", ".webm"]):
-                    if file_size <= MAX_INLINE_BYTES:
-                        mime_type = "video/mp4" if raw_url.endswith(".mp4") else (mimetypes.guess_type(raw_url)[0] or "video/mp4")
-                        b64_video = base64.b64encode(file_bytes).decode("utf-8")
-                        inline_parts.append({
-                            "inline_data": {
-                                "mime_type": mime_type,
-                                "data": b64_video
-                            }
-                        })
-                        context_lines.append("\nThe video for this lesson is attached. Generate questions based on the video demonstration and explanations.")
-                    else:
-                        context_lines.append(f"\nThis is a video lesson titled '{title}' covering topics in '{course_title}'.")
+                # 4. Audio (metadata context fallback)
+                elif content_type == "audio" or any(lower_url.endswith(ext) for ext in [".mp3", ".wav", ".ogg", ".aac", ".m4a"]):
+                    context_lines.append(f"\nThis is an audio lesson titled '{title}' in course '{course_title}' (Duration: {lesson.get('duration_minutes', 0)}m).")
+
+                # 5. Video (metadata context fallback)
+                elif content_type == "video" or any(lower_url.endswith(ext) for ext in [".mp4", ".webm"]):
+                    context_lines.append(f"\nThis is a video lesson titled '{title}' covering topics in '{course_title}'.")
 
         except Exception as e:
             logger.warning(f"Error fetching lesson content from {resolved_url}: {e}")

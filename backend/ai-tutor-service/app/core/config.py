@@ -8,9 +8,16 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
     
-    # LLM Settings (Gemini)
-    GEMINI_API_KEY: str = Field(..., validation_alias="GEMINI_API_KEY")
-    GEMINI_MODEL: str = Field(default="gemini-3.5-flash-lite", validation_alias="GEMINI_MODEL")
+    # LLM Settings (NVIDIA NIM)
+    NVIDIA_API_KEY: str = Field(..., validation_alias="NVIDIA_API_KEY")
+    NVIDIA_MODEL: str = Field(
+        default="nvidia/nemotron-3.5-super-vl-120b-a12b",
+        validation_alias="NVIDIA_MODEL",
+    )
+    NVIDIA_BASE_URL: str = Field(
+        default="https://integrate.api.nvidia.com/v1",
+        validation_alias="NVIDIA_BASE_URL",
+    )
     
     # External Services
     COURSE_SERVICE_URL: str = Field(default="http://course-service:8001", validation_alias="COURSE_SERVICE_URL")
