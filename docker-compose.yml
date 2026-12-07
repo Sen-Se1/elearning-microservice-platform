@@ -3,6 +3,7 @@ volumes:
   postgres_data:
   redis_data:
   course_data:
+  course_data_upload:
   n8n_data:
 
 networks:
@@ -12,6 +13,7 @@ networks:
 services:
   api-gateway:
     build: ./gateway
+    container_name: api-gateway
     ports:
       - "80:8000"
     depends_on:
@@ -25,8 +27,9 @@ services:
 
   user-service:
     build: ./backend/user-service
-    ports:
-      - "8002:8002"
+    container_name: user-service
+    # ports:
+    #   - "8002:8002"
     environment:
       - USER_BACKEND_ENV=development
       - USER_BACKEND_PORT=8002
@@ -38,8 +41,8 @@ services:
       - EMAIL_PORT=465
       - EMAIL_USER=houssemmbarki615@gmail.com
       - EMAIL_PASSWORD=bdajydfdkkngywrs
-      - USER_BACKEND_URL=http://localhost:8002
-      - PUBLIC_FRONTEND_URL=http://localhost:3000
+      - USER_BACKEND_URL=http://user-service:8002
+      - PUBLIC_FRONTEND_URL=http://localhost
       - APP_NAME=Learning Portal
       - APP_VERSION=1.0.0
     depends_on:
@@ -49,8 +52,9 @@ services:
 
   course-service:
     build: ./backend/course-service
-    ports:
-      - "8001:8001"
+    container_name: course-service
+    # ports:
+    #   - "8001:8001"
     environment:
       - COURSE_BACKEND_PORT=8001
       - POSTGRES_URL=postgresql://learning_user:learning_password@postgres:5432/learning_platform
@@ -69,13 +73,15 @@ services:
         condition: service_healthy
     volumes:
       - course_data:/app/src
+      - course_data_upload:/app/upload
     networks:
       - learning-platform
 
   analytics-service:
     build: ./backend/analytics-service
-    ports:
-      - "8003:8003"
+    container_name: analytics-service
+    # ports:
+    #   - "8003:8003"
     environment:
       - APP_NAME=Learning Portal
       - APP_VERSION=1.0.0
@@ -99,15 +105,16 @@ services:
 
   ai-tutor-service:
     build: ./backend/ai-tutor-service
-    ports:
-      - "8004:8004"
+    container_name: ai-tutor-service
+    # ports:
+    #   - "8004:8004"
     environment:
       - APP_NAME=AI Tutor Service
       - APP_VERSION=1.0.0
       - DEBUG=true
       - JWT_SECRET_KEY=your-secret-key-change-in-production
       - JWT_ALGORITHM=HS256
-      - GEMINI_API_KEY=your_gemini_api_key_here
+      - GEMINI_API_KEY=AQ.Ab8RN6IDDSvhNft45S6oIzG6FVxGKfg4LY9EIY4e-A2jCDyKWw
       - GEMINI_MODEL=gemini-3.5-flash-lite
       - COURSE_SERVICE_URL=http://course-service:8001
       - ANALYTICS_SERVICE_URL=http://analytics-service:8003
@@ -116,8 +123,9 @@ services:
 
   mongo:
     image: mongo:7-jammy
-    ports:
-      - "27018:27017"
+    container_name: mongo
+    # ports:
+    #   - "27018:27017"
     environment:
       - MONGO_INITDB_DATABASE=learning_platform
     volumes:
@@ -127,8 +135,9 @@ services:
 
   postgres:
     image: postgres:15-alpine
-    ports:
-      - "5432:5432"
+    container_name: postgres
+    # ports:
+    #   - "5432:5432"
     environment:
       - POSTGRES_USER=learning_user
       - POSTGRES_PASSWORD=learning_password
@@ -137,7 +146,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U learning_user -d learning_platform" ]
+      test: ["CMD-SHELL", "pg_isready -U learning_user -d learning_platform"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -146,12 +155,13 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
+    container_name: redis
+    # ports:
+    #   - "6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
-      test: [ "CMD", "redis-cli", "ping" ]
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -160,6 +170,7 @@ services:
 
   n8n:
     image: n8nio/n8n:latest
+    container_name: n8n
     ports:
       - "5678:5678"
     environment:
@@ -175,13 +186,15 @@ services:
 
   learning-portal:
     build: ./learning-portal
-    ports:
-      - "3000:3000"
+    container_name: learning-portal
+    # ports:
+    #   - "3000:3000"
     environment:
-      - NEXT_PUBLIC_USER_SERVICE_URL=http://localhost:8002
-      - NEXT_PUBLIC_COURSE_SERVICE_URL=http://localhost:8001
-      - NEXT_PUBLIC_ANALYTICS_SERVICE_URL=http://localhost:8003
-      - NEXT_PUBLIC_AI_TUTOR_SERVICE_URL=http://localhost:8004
+      - NEXT_PUBLIC_USER_SERVICE_URL=http://user-service:8002
+      - NEXT_PUBLIC_COURSE_SERVICE_URL=http://course-service:8001
+      - NEXT_PUBLIC_ANALYTICS_SERVICE_URL=http://analytics-service:8003
+      - NEXT_PUBLIC_AI_TUTOR_SERVICE_URL=http://ai-tutor-service:8004
+      - NEXT_PUBLIC_GATEWAY_URL=http://localhost
     depends_on:
       - user-service
       - course-service
