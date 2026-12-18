@@ -193,7 +193,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: '${{ env.IMAGE_NAME }}-gateway:${{ github.sha }}'
+          image-ref: '${{ env.IMAGE_NAME }}-gateway:local'
           format: 'sarif'
           output: 'trivy-gateway.sarif'
           severity: 'CRITICAL,HIGH'
@@ -207,7 +207,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: '${{ env.IMAGE_NAME }}-user-service:${{ github.sha }}'
+          image-ref: '${{ env.IMAGE_NAME }}-user-service:local'
           format: 'sarif'
           output: 'trivy-user-service.sarif'
           severity: 'CRITICAL,HIGH'
@@ -221,7 +221,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: '${{ env.IMAGE_NAME }}-course-service:${{ github.sha }}'
+          image-ref: '${{ env.IMAGE_NAME }}-course-service:local'
           format: 'sarif'
           output: 'trivy-course-service.sarif'
           severity: 'CRITICAL,HIGH'
@@ -235,7 +235,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: '${{ env.IMAGE_NAME }}-analytics-service:${{ github.sha }}'
+          image-ref: '${{ env.IMAGE_NAME }}-analytics-service:local'
           format: 'sarif'
           output: 'trivy-analytics-service.sarif'
           severity: 'CRITICAL,HIGH'
@@ -249,7 +249,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: '${{ env.IMAGE_NAME }}-ai-tutor-service:${{ github.sha }}'
+          image-ref: '${{ env.IMAGE_NAME }}-ai-tutor-service:local'
           format: 'sarif'
           output: 'trivy-ai-tutor-service.sarif'
           severity: 'CRITICAL,HIGH'
@@ -263,7 +263,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: '${{ env.IMAGE_NAME }}-learning-portal:${{ github.sha }}'
+          image-ref: '${{ env.IMAGE_NAME }}-learning-portal:local'
           format: 'sarif'
           output: 'trivy-learning-portal.sarif'
           severity: 'CRITICAL,HIGH'
