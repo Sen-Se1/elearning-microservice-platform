@@ -1,14 +1,21 @@
-name: CI/CD Pipeline
+name: CI/CD Pipeline with Trivy Scan & Publish Control
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
 
 env:
   REGISTRY: docker.io
   IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/elearning-microservice-platform
+  # Docker Hub repository name (keep private initially)
+  DOCKER_REPO: elearning-microservice-platform
 
 jobs:
+  # -----------------------------------------------------------
+  # 1. Lint & Test - User Service (Node.js/Express + Jest)
+  # -----------------------------------------------------------
   test-user-service:
     runs-on: ubuntu-latest
     services:
@@ -45,65 +52,9 @@ jobs:
           PUBLIC_FRONTEND_URL: http://localhost:3000
         run: npm test -- --watchAll=false --runInBand --forceExit
 
-  # lint-python-services:
-  #   runs-on: ubuntu-latest
-  #   strategy:
-  #     matrix:
-  #       service:
-  #         - course-service
-  #         - analytics-service
-  #         - ai-tutor-service
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v4
-
-  #     - name: Setup Python
-  #       uses: actions/setup-python@v5
-  #       with:
-  #         python-version: '3.11'
-
-  #     - name: Install dependencies
-  #       working-directory: backend/${{ matrix.service }}
-  #       run: |
-  #         python -m pip install --upgrade pip
-  #         pip install -r requirements.txt
-  #         pip install flake8
-
-  #     - name: Run flake8 lint
-  #       working-directory: backend/${{ matrix.service }}
-  #       run: flake8 app/ --max-line-length=100 --ignore=E203,W503
-
-  # test-learning-portal:
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v4
-
-  #     - name: Setup Node.js
-  #       uses: actions/setup-node@v4
-  #       with:
-  #         node-version: '20'
-  #         cache: 'npm'
-  #         cache-dependency-path: learning-portal/package-lock.json
-
-  #     - name: Install dependencies
-  #       working-directory: learning-portal
-  #       run: npm ci
-
-  #     - name: Run ESLint
-  #       working-directory: learning-portal
-  #       run: npm run lint
-
-  #     - name: Build Next.js application
-  #       working-directory: learning-portal
-  #       env:
-  #         NEXT_PUBLIC_GATEWAY_URL: http://localhost
-  #         NEXT_PUBLIC_USER_SERVICE_URL: http://user-service:8002
-  #         NEXT_PUBLIC_COURSE_SERVICE_URL: http://course-service:8001
-  #         NEXT_PUBLIC_ANALYTICS_SERVICE_URL: http://analytics-service:8003
-  #         NEXT_PUBLIC_AI_TUTOR_SERVICE_URL: http://ai-tutor-service:8004
-  #       run: npm run build
-
+  # -----------------------------------------------------------
+  # 2. Build & Push Docker Images to Docker Hub (Private)
+  # -----------------------------------------------------------
   build-docker-images:
     runs-on: ubuntu-latest
     needs: [test-user-service]
@@ -114,71 +65,73 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - name: Extract metadata (tags, labels) for Docker
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          images: ${{ env.REGISTRY }}/${{ env.DOCKER_REPO }}
           tags: |
             type=ref,event=branch
-            type=ref,event=pr
             type=sha
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
 
-      - name: Build API Gateway
+      - name: Build and push API Gateway (private)
         uses: docker/build-push-action@v5
         with:
           context: ./gateway
-          push: false
-          load: true
+          push: true
           tags: ${{ steps.meta.outputs.tags }}-gateway
           labels: ${{ steps.meta.outputs.labels }}
 
-      - name: Build User Service
+      - name: Build and push User Service (private)
         uses: docker/build-push-action@v5
         with:
           context: ./backend/user-service
-          push: false
-          load: true
+          push: true
           tags: ${{ steps.meta.outputs.tags }}-user-service
           labels: ${{ steps.meta.outputs.labels }}
 
-      - name: Build Course Service
+      - name: Build and push Course Service (private)
         uses: docker/build-push-action@v5
         with:
           context: ./backend/course-service
-          push: false
-          load: true
+          push: true
           tags: ${{ steps.meta.outputs.tags }}-course-service
           labels: ${{ steps.meta.outputs.labels }}
 
-      - name: Build Analytics Service
+      - name: Build and push Analytics Service (private)
         uses: docker/build-push-action@v5
         with:
           context: ./backend/analytics-service
-          push: false
-          load: true
+          push: true
           tags: ${{ steps.meta.outputs.tags }}-analytics-service
           labels: ${{ steps.meta.outputs.labels }}
 
-      - name: Build AI Tutor Service
+      - name: Build and push AI Tutor Service (private)
         uses: docker/build-push-action@v5
         with:
           context: ./backend/ai-tutor-service
-          push: false
-          load: true
+          push: true
           tags: ${{ steps.meta.outputs.tags }}-ai-tutor-service
           labels: ${{ steps.meta.outputs.labels }}
 
-      - name: Build Learning Portal
+      - name: Build and push Learning Portal (private)
         uses: docker/build-push-action@v5
         with:
           context: ./learning-portal
-          push: false
-          load: true
+          push: true
           tags: ${{ steps.meta.outputs.tags }}-learning-portal
           labels: ${{ steps.meta.outputs.labels }}
 
+  # -----------------------------------------------------------
+  # 4. Vulnerability Scanning - Trivy
+  # -----------------------------------------------------------
   trivy-scan:
     runs-on: ubuntu-latest
     needs: [build-docker-images]
@@ -193,7 +146,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: '${{ env.IMAGE_NAME }}-gateway:${{ github.sha }}'
+          image-ref: '${{ env.REGISTRY }}/${{ env.DOCKER_REPO }}-gateway:${{ github.sha }}'
           format: 'sarif'
           output: 'trivy-gateway.sarif'
           severity: 'CRITICAL,HIGH'
@@ -207,7 +160,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: '${{ env.IMAGE_NAME }}-user-service:${{ github.sha }}'
+          image-ref: '${{ env.REGISTRY }}/${{ env.DOCKER_REPO }}-user-service:${{ github.sha }}'
           format: 'sarif'
           output: 'trivy-user-service.sarif'
           severity: 'CRITICAL,HIGH'
@@ -221,7 +174,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: '${{ env.IMAGE_NAME }}-course-service:${{ github.sha }}'
+          image-ref: '${{ env.REGISTRY }}/${{ env.DOCKER_REPO }}-course-service:${{ github.sha }}'
           format: 'sarif'
           output: 'trivy-course-service.sarif'
           severity: 'CRITICAL,HIGH'
@@ -235,7 +188,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: '${{ env.IMAGE_NAME }}-analytics-service:${{ github.sha }}'
+          image-ref: '${{ env.REGISTRY }}/${{ env.DOCKER_REPO }}-analytics-service:${{ github.sha }}'
           format: 'sarif'
           output: 'trivy-analytics-service.sarif'
           severity: 'CRITICAL,HIGH'
@@ -249,7 +202,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: '${{ env.IMAGE_NAME }}-ai-tutor-service:${{ github.sha }}'
+          image-ref: '${{ env.REGISTRY }}/${{ env.DOCKER_REPO }}-ai-tutor-service:${{ github.sha }}'
           format: 'sarif'
           output: 'trivy-ai-tutor-service.sarif'
           severity: 'CRITICAL,HIGH'
@@ -263,7 +216,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: '${{ env.IMAGE_NAME }}-learning-portal:${{ github.sha }}'
+          image-ref: '${{ env.REGISTRY }}/${{ env.DOCKER_REPO }}-learning-portal:${{ github.sha }}'
           format: 'sarif'
           output: 'trivy-learning-portal.sarif'
           severity: 'CRITICAL,HIGH'
@@ -273,76 +226,127 @@ jobs:
         with:
           sarif_file: 'trivy-learning-portal.sarif'
 
-  publish:
+      # Check if any CRITICAL or HIGH vulnerabilities were found
+      - name: Check Trivy scan results
+        id: trivy-check
+        run: |
+          # Count CRITICAL and HIGH vulnerabilities across all services
+          TOTAL_VULNS=0
+          for sarif_file in trivy-*.sarif; do
+            if [ -f "$sarif_file" ]; then
+              VULNS=$(jq '.runs[0].results | length' "$sarif_file" 2>/dev/null || echo 0)
+              TOTAL_VULNS=$((TOTAL_VULNS + VULNS))
+            fi
+          done
+          echo "total_vulns=$TOTAL_VULNS" >> $GITHUB_OUTPUT
+          echo "Found $TOTAL_VULNS total CRITICAL/HIGH vulnerabilities"
+
+  # -----------------------------------------------------------
+  # 5. Make Public or Delete Based on Scan Results
+  # -----------------------------------------------------------
+  publish-or-delete:
     runs-on: ubuntu-latest
     needs: [trivy-scan]
-    permissions:
-      contents: read
-      packages: write
+    if: always()
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Check vulnerability count
+        if: steps.trivy-check.outputs.total_vulns == 0
+        run: |
+          echo "no_vulns=true" >> $GITHUB_ENV
+        else
+          echo "no_vulns=false" >> $GITHUB_ENV
+        fi
 
-      - name: Extract metadata (tags, labels) for Docker
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=ref,event=branch
-            type=sha
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+      # If no CRITICAL or HIGH vulnerabilities, make repositories public
+      - name: Make Docker Hub repositories public (if no vulnerabilities)
+        if: env.no_vulns == 'true'
+        env:
+          DOCKER_HUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          # Make each repository public using Docker Hub API
+          REPOS=("gateway" "user-service" "course-service" "analytics-service" "ai-tutor-service" "learning-portal")
+          for repo in "${REPOS[@]}"; do
+            curl -s -X POST \
+              -H "Authorization: Bearer $DOCKER_HUB_TOKEN" \
+              -H "Content-Type: application/json" \
+              "https://hub.docker.com/v2/repositories/${{ env.DOCKER_REPO }}/$repo/" \
+              -d "{\"is_public\": true}" > /dev/null
+            echo "Made ${{ env.DOCKER_REPO }}/$repo public"
+          done
 
-      - name: Publish API Gateway
-        uses: docker/build-push-action@v5
-        with:
-          context: ./gateway
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}-gateway
-          labels: ${{ steps.meta.outputs.labels }}
+      # If vulnerabilities found, delete the images from Docker Hub
+      - name: Delete Docker images (if vulnerabilities found)
+        if: env.no_vulns == 'false'
+        env:
+          DOCKER_HUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          # Delete tags from Docker Hub
+          REPOS=("gateway" "user-service" "course-service" "analytics-service" "ai-tutor-service" "learning-portal")
+          for repo in "${REPOS[@]}"; do
+            # Delete the specific sha tag
+            curl -s -X DELETE \
+              -H "Authorization: Bearer $DOCKER_HUB_TOKEN" \
+              "https://hub.docker.com/v2/repositories/${{ env.DOCKER_REPO }}/$repo/tags/${{ github.sha }}"> /dev/null
+            echo "Deleted tag ${{ github.sha }} from ${{ env.DOCKER_REPO }}/$repo"
+          done
+          echo "::error::Vulnerabilities found (${{ steps.trivy-check.outputs.total_vulns }} CRITICAL/HIGH). Images deleted from Docker Hub."
 
-      - name: Publish User Service
-        uses: docker/build-push-action@v5
-        with:
-          context: ./backend/user-service
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}-user-service
-          labels: ${{ steps.meta.outputs.labels }}
+  # -----------------------------------------------------------
+  # 5. Integration Test - Docker Compose Smoke Test (only if published)
+  # -----------------------------------------------------------
+  integration-test:
+    runs-on: ubuntu-latest
+    needs: [publish-or-delete]
+    if: env.no_vulns == 'true'
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: learning_user
+          POSTGRES_PASSWORD: learning_password
+          POSTGRES_DB: learning_platform
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U learning_user -d learning_platform"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Publish Course Service
-        uses: docker/build-push-action@v5
-        with:
-          context: ./backend/course-service
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}-course-service
-          labels: ${{ steps.meta.outputs.labels }}
+      - name: Copy env file
+        run: cp .env.example .env
 
-      - name: Publish Analytics Service
-        uses: docker/build-push-action@v5
-        with:
-          context: ./backend/analytics-service
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}-analytics-service
-          labels: ${{ steps.meta.outputs.labels }}
+      - name: Start services with Docker Compose
+        run: docker compose up -d api-gateway user-service course-service analytics-service ai-tutor-service learning-portal
 
-      - name: Publish AI Tutor Service
-        uses: docker/build-push-action@v5
-        with:
-          context: ./backend/ai-tutor-service
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}-ai-tutor-service
-          labels: ${{ steps.meta.outputs.labels }}
+      - name: Wait for services to be healthy
+        run: |
+          sleep 30
+          docker compose ps
 
-      - name: Publish Learning Portal
-        uses: docker/build-push-action@v5
-        with:
-          context: ./learning-portal
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}-learning-portal
-          labels: ${{ steps.meta.outputs.labels }}
+      - name: Run smoke tests
+        run: |
+          echo "Checking API Gateway..."
+          curl -f http://localhost:80 || exit 1
+          echo "Checking Learning Portal..."
+          curl -f http://localhost:3000 || exit 1
+          echo "All services are up!"
+
+      - name: Tear down services
+        if: always()
+        run: docker compose down -v
