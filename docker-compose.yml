@@ -186,10 +186,6 @@ services:
     image: ghcr.io/sen-se1/elearning-microservice-platform/learning-portal:latest
     container_name: learning-portal
     environment:
-      - NEXT_PUBLIC_USER_SERVICE_URL=${NEXT_PUBLIC_USER_SERVICE_URL}
-      - NEXT_PUBLIC_COURSE_SERVICE_URL=${NEXT_PUBLIC_COURSE_SERVICE_URL}
-      - NEXT_PUBLIC_ANALYTICS_SERVICE_URL=${NEXT_PUBLIC_ANALYTICS_SERVICE_URL}
-      - NEXT_PUBLIC_AI_TUTOR_SERVICE_URL=${NEXT_PUBLIC_AI_TUTOR_SERVICE_URL}
       - NEXT_PUBLIC_GATEWAY_URL=${NEXT_PUBLIC_GATEWAY_URL}
     depends_on:
       - user-service
