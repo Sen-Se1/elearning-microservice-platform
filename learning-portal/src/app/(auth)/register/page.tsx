@@ -8,7 +8,7 @@ import * as z from 'zod';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/components/shared/AuthProvider';
 import { userPublicApi } from '@/lib/api';
-import { getApiErrorMessage, getApiFieldErrors } from '@/lib/apiErrors';
+import { getApiErrorMessages, getApiFieldErrors } from '@/lib/apiErrors';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -74,13 +74,12 @@ export default function RegisterPage() {
       router.push('/login');
     } catch (error: any) {
       const fieldErrors = getApiFieldErrors(error);
-      const entries = Object.entries(fieldErrors);
-      if (entries.length > 0) {
-        entries.forEach(([field, message]) => setError(field as keyof RegisterForm, { type: 'server', message }));
-        toast.error('Registration failed. Please try again.');
-      } else {
-        toast.error(getApiErrorMessage(error, 'Registration failed. Please try again.'));
-      }
+      Object.entries(fieldErrors).forEach(([field, message]) =>
+        setError(field as keyof RegisterForm, { type: 'server', message })
+      );
+      toast.error(
+        getApiErrorMessages(error, 'Registration failed. Please try again.').join(' • ')
+      );
     } finally {
       setIsLoading(false);
     }

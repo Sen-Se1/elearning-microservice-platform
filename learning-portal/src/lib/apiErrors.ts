@@ -70,6 +70,20 @@ export function getApiErrorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
+/** Returns every readable server-side error message, in response order. */
+export function getApiErrorMessages(error: unknown, fallback: string): string[] {
+  const data = getResponseData(error);
+  const messages: string[] = [];
+
+  for (const item of getErrorItems(data)) {
+    const message = readableString(item.msg) || readableString(item.message);
+    if (message && !messages.includes(message)) messages.push(message);
+  }
+
+  if (messages.length > 0) return messages;
+  return [readableString(data?.message) || readableString(data?.detail) || fallback];
+}
+
 /** Maps server-side validation errors to form fields for inline display. */
 export function getApiFieldErrors(error: unknown): Record<string, string> {
   const fieldErrors: Record<string, string> = {};
