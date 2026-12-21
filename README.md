@@ -40,7 +40,7 @@ graph TD
 | :--- | :--- |
 | **Frontend** | Next.js, shadcn/ui, Tailwind CSS |
 | **Backend Services** | FastAPI (Python), Express (Node.js) |
-| **AI Integration** | Nvidia Nemotron-3.5-super-vl (Multimodal) |
+| **AI Integration** | Nvidia Nemotron-3.5-super-vl |
 | **API Gateway** | Nginx |
 | **Databases** | PostgreSQL, MongoDB |
 | **Caching & Storage** | Redis, Persistent Docker Volumes |
