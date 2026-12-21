@@ -118,22 +118,6 @@ The Ingress has a dedicated host:
 http://n8n.elearning.local/
 ```
 
-The related ConfigMap values are:
-
-```yaml
-N8N_HOST: "n8n.elearning.local"
-WEBHOOK_URL: "http://n8n.elearning.local/"
-N8N_FEEDBACK_WEBHOOK_URL: "http://n8n:5678/webhook/feedback"
-```
-
-After changing the ConfigMap or Ingress:
-
-```bash
-kubectl apply -f k8s/configmap.yaml -f k8s/ingress.yaml
-kubectl -n elearning rollout restart deploy/n8n
-kubectl -n elearning describe ingress elearning-ingress
-```
-
 Verify without DNS:
 
 ```bash
