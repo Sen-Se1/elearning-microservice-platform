@@ -47,7 +47,7 @@ flowchart TD
     DB_Course[("Course & Analytics DB<br/>PostgreSQL")]
     Cache_Redis[("Cache<br/>Redis")]
     Storage[("Uploads Storage<br/>Docker Volume")]
-    Gemini["Cloud LLM<br/>Google Gemini API"]
+    Nemotron["Nvidia Nemotron-3.5-super-vl"]
 
     Learner --> Gateway
     Instructor --> Gateway
@@ -63,7 +63,7 @@ flowchart TD
     CourseSvc --> Storage
     AnalyticsSvc --> DB_Course
     AnalyticsSvc --> Cache_Redis
-    AITutorSvc --> Gemini
+    AITutorSvc --> Nemotron
     
     CourseSvc -.->|Triggers a Webhook| n8n
     n8n -.->|AI Analysis & Insights| AnalyticsSvc
@@ -189,11 +189,11 @@ flowchart TD
     
     ServiceLayer["Service / Business Logic Layer"]
     LessonContent["Lesson Content Service<br/>(PDF, Audio, Video, Image, Text, YouTube)"]
-    LLMLogic["LLM Service<br/>(Gemini with Fallback Models)"]
+    LLMLogic["LLM Service<br/>(Nvidia Nemotron-3.5-super-vl with Fallback Models)"]
     ExternalSvc["External Service<br/>(Course & Analytics Integration)"]
     
     External["Cloud Multimodal LLM"]
-    Gemini["Google Gemini API<br/>(gemini-3.5-flash-lite)"]
+    Nemotron["Nvidia Nemotron-3.5-super-vl"]
 
     API --> ChatCtrl & QuizCtrl & RecsCtrl
     ChatCtrl --> LLMLogic
@@ -203,7 +203,7 @@ flowchart TD
     RecsCtrl --> LLMLogic
     
     LessonContent --> ExternalSvc
-    LLMLogic --> Gemini
+    LLMLogic --> Nemotron
 ```
 
 ---

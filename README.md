@@ -1,6 +1,6 @@
 # E-learning Microservice Platform 🎓
 
-A scalable, AI-powered e-learning platform built with a microservices architecture. This project integrates modern web technologies, AI assistance (using Google Gemini with multimodal document and media processing), and automated feedback workflows.
+A scalable, AI-powered e-learning platform built with a microservices architecture. This project integrates modern web technologies, AI assistance (using Nvidia Nemotron-3.5-super-vl with multimodal document and media processing), and automated feedback workflows.
 
 ## 🏗️ Architecture
 
@@ -20,7 +20,7 @@ graph TD
     AnalyticsSvc --> DB_PG
     
     AnalyticsSvc --> DB_Redis[(Redis)]
-    AITutorSvc --> Gemini[Google Gemini API]
+    AITutorSvc --> Nemotron[Nvidia Nemotron-3.5-super-vl]
     CourseSvc --> DB_Uploads[(Persistent Uploads Volume)]
     
     Feedback(User Feedback) --> n8n[n8n Automation]
@@ -28,7 +28,7 @@ graph TD
 
 ## 🚀 Key Features
 
-- **AI Tutor:** Contextual Q&A based on courses & lessons, automated quiz generation directly from lesson content (PDF, Audio, Video, Image, Text, YouTube), and personalized recommendations powered by Google Gemini.
+- **AI Tutor:** Contextual Q&A based on courses & lessons, automated quiz generation directly from lesson content (PDF, Audio, Video, Image, Text, YouTube), and personalized recommendations powered by Nvidia Nemotron-3.5-super-vl.
 - **n8n Automation:** Automated feedback collection workflow with AI enrichment and notifications.
 - **Analytics Dashboard:** Tracking enrollments, course completions, and learning trends.
 - **Learning Portal:** Modern, responsive interface built with Next.js and shadcn/ui.
@@ -40,7 +40,7 @@ graph TD
 | :--- | :--- |
 | **Frontend** | Next.js, shadcn/ui, Tailwind CSS |
 | **Backend Services** | FastAPI (Python), Express (Node.js) |
-| **AI Integration** | Google Gemini API (`gemini-3.5-flash-lite` / Multimodal) |
+| **AI Integration** | Nvidia Nemotron-3.5-super-vl (Multimodal) |
 | **API Gateway** | Nginx |
 | **Databases** | PostgreSQL, MongoDB |
 | **Caching & Storage** | Redis, Persistent Docker Volumes |
@@ -108,7 +108,7 @@ elearning-microservice-platform/
 │   ├── analytics-service/   # Tracking & Trends (FastAPI)
 │   ├── course-service/      # Content Management (FastAPI)
 │   ├── user-service/        # Identity Management (Node.js)
-│   └── ai-tutor-service/    # AI Assistance with Google Gemini (FastAPI)
+│   └── ai-tutor-service/    # AI Assistance with Nvidia Nemotron-3.5-super-vl (FastAPI)
 ├── k8s/                     # Kubernetes Manifests & Deployment Scripts
 ├── learning-portal/         # Frontend Next.js Application
 ├── gateway/                 # Nginx Configuration

@@ -254,7 +254,7 @@ export default function AiTutorPage() {
               </div>
               <div>
                 <h2 className="text-xl font-bold font-outfit leading-none mb-1">Advanced AI Tutor</h2>
-                <p className="text-xs text-muted-foreground">Powered by GPT-4 & Your Course Content</p>
+                <p className="text-xs text-muted-foreground">Powered by Nvidia Nemotron-3.5-super-vl & Your Course Content</p>
               </div>
             </div>
           </div>
