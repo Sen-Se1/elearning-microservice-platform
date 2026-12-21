@@ -1,0 +1,31 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: elearning-ingress
+  namespace: elearning
+  labels:
+    app.kubernetes.io/part-of: elearning-platform
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+spec:
+  ingressClassName: nginx
+  rules:
+    # Change this host to your real DNS name.
+    - host: elearning.local
+      http:
+        paths:
+          # The nginx gateway performs the internal routing to each microservice.
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api-gateway
+                port:
+                  name: http
+# Uncomment when you have a TLS secret in the same namespace:
+#  tls:
+#    - hosts:
+#        - elearning.local
+#      secretName: elearning-tls

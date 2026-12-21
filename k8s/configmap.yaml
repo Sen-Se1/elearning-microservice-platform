@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: elearning
+  labels:
+    app.kubernetes.io/part-of: elearning-platform
+data:
+  APP_NAME: "Learning Portal"
+  APP_VERSION: "1.0.0"
+  DEBUG: "false"
+  LOG_LEVEL: "INFO"
+  NODE_ENV: "production"
+
+  # Service ports (must match the container ports in the Dockerfiles)
+  USER_SERVICE_PORT: "8002"
+  COURSE_SERVICE_PORT: "8001"
+  ANALYTICS_SERVICE_PORT: "8003"
+  AI_TUTOR_SERVICE_PORT: "8004"
+
+  # Internal service-to-service URLs
+  USER_SERVICE_URL: "http://user-service:8002"
+  COURSE_SERVICE_URL: "http://course-service:8001"
+  ANALYTICS_SERVICE_URL: "http://analytics-service:8003"
+  AI_TUTOR_SERVICE_URL: "http://ai-tutor-service:8004"
+
+  # Public URL exposed by the Ingress (change to your real domain)
+  PUBLIC_FRONTEND_URL: "http://elearning.local"
+  BASE_URL: "http://elearning.local"
+
+  # JWT
+  JWT_EXPIRE_TIME: "199d"
+  JWT_ALGORITHM: "HS256"
+
+  # MongoDB
+  MONGO_INITDB_DATABASE: "learning_platform"
+  USER_SERVICE_ENV: "production"
+
+  # PostgreSQL
+  POSTGRES_USER: "learning_user"
+  POSTGRES_DB: "learning_platform"
+
+  # Redis
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  REDIS_TTL_SECONDS: "60"
+
+  # Course uploads
+  UPLOAD_DIR: "/app/upload"
+
+  # Mailer (password is in the Secret)
+  EMAIL_HOST: "smtp.gmail.com"
+  EMAIL_PORT: "465"
+  EMAIL_USER: "your_email@gmail.com"
+
+  # AI tutor
+  NVIDIA_MODEL: "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  NVIDIA_BASE_URL: "https://integrate.api.nvidia.com/v1"
+
+  # n8n feedback webhook
+  N8N_FEEDBACK_WEBHOOK_URL: "http://n8n:5678/webhook/feedback"
+  N8N_HOST: "elearning.local"
+  N8N_PORT: "5678"
+  N8N_PROTOCOL: "http"
+  N8N_SECURE_COOKIE: "false"
+  WEBHOOK_URL: "http://elearning.local:5678/"

@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: course-service
+  namespace: elearning
+  labels:
+    app: course-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: course-service
+  template:
+    metadata:
+      labels:
+        app: course-service
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: course-service
+          image: ghcr.io/sen-se1/elearning-microservice-platform/course-service:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8001
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secrets
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          volumeMounts:
+            - name: course-data
+              mountPath: /app/src
+            - name: course-upload
+              mountPath: /app/upload
+      volumes:
+        - name: course-data
+          persistentVolumeClaim:
+            claimName: course-data
+        - name: course-upload
+          persistentVolumeClaim:
+            claimName: course-upload
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: course-service
+  namespace: elearning
+  labels:
+    app: course-service
+spec:
+  type: ClusterIP
+  selector:
+    app: course-service
+  ports:
+    - name: http
+      port: 8001
+      targetPort: 8001
