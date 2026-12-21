@@ -32,7 +32,7 @@ kubectl -n argocd get applications
 ## 4. Open the UI
 
 ```bash
-kubectl -n argocd port-forward svc/argocd-server 8080:443
+kubectl -n argocd port-forward --address 0.0.0.0 svc/argocd-server 8080:443
 ```
 
 In another terminal, get the initial `admin` password:
