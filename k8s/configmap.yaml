@@ -60,8 +60,8 @@ data:
 
   # n8n feedback webhook
   N8N_FEEDBACK_WEBHOOK_URL: "http://n8n:5678/webhook/feedback"
-  N8N_HOST: "elearning.local"
+  N8N_HOST: "n8n.elearning.local"
   N8N_PORT: "5678"
   N8N_PROTOCOL: "http"
   N8N_SECURE_COOKIE: "false"
-  WEBHOOK_URL: "http://elearning.local:5678/"
+  WEBHOOK_URL: "http://n8n.elearning.local/"

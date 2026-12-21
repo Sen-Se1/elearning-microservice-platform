@@ -18,8 +18,19 @@ spec:
                 name: api-gateway
                 port:
                   name: http
+    - host: n8n.elearning.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: n8n
+                port:
+                  name: http
 # Uncomment when you have a TLS secret in the same namespace:
 #  tls:
 #    - hosts:
 #        - elearning.local
+#        - n8n.elearning.local
 #      secretName: elearning-tls

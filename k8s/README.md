@@ -64,7 +64,7 @@ kubectl -n elearning rollout status deployment/learning-portal
 kubectl -n elearning logs deployment/course-service --tail=50
 ```
 
-Then browse to the Ingress host (default: `http://elearning.local`).
+Then browse to the Ingress hosts (default: `http://elearning.local` and `http://n8n.elearning.local`).
 
 ## Traefik ingress on k3s
 
@@ -89,7 +89,7 @@ kubectl get nodes -o wide
 Traefik listens on node port 80. Add one of those IPs to `/etc/hosts` on every machine that needs browser access:
 
 ```bash
-sudo sh -c 'echo "<NODE_IP> elearning.local" >> /etc/hosts'
+sudo sh -c 'echo "<NODE_IP> elearning.local n8n.elearning.local" >> /etc/hosts'
 ```
 
 On Windows, add the same line to `C:\Windows\System32\drivers\etc\hosts`.
@@ -107,6 +107,40 @@ HTTP/1.1 200 OK
 Server: nginx/1.31.11
 X-Powered-By: Next.js
 ```
+
+## Access n8n
+
+n8n is exposed only through Traefik. Its Kubernetes Service stays `ClusterIP`; no NodePort is used.
+
+The Ingress has a dedicated host:
+
+```text
+http://n8n.elearning.local/
+```
+
+The related ConfigMap values are:
+
+```yaml
+N8N_HOST: "n8n.elearning.local"
+WEBHOOK_URL: "http://n8n.elearning.local/"
+N8N_FEEDBACK_WEBHOOK_URL: "http://n8n:5678/webhook/feedback"
+```
+
+After changing the ConfigMap or Ingress:
+
+```bash
+kubectl apply -f k8s/configmap.yaml -f k8s/ingress.yaml
+kubectl -n elearning rollout restart deploy/n8n
+kubectl -n elearning describe ingress elearning-ingress
+```
+
+Verify without DNS:
+
+```bash
+curl -I -H 'Host: n8n.elearning.local' http://<NODE_IP>/
+```
+
+On the first open, create the n8n owner account. There is no default password.
 
 ## Notes
 
