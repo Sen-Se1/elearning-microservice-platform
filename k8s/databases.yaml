@@ -40,18 +40,18 @@ spec:
                   name: app-config
                   key: MONGO_INITDB_DATABASE
           readinessProbe:
-            exec:
-              command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
-            initialDelaySeconds: 20
-            periodSeconds: 15
-            timeoutSeconds: 10
+            tcpSocket:
+              port: 27017
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
             failureThreshold: 6
           livenessProbe:
-            exec:
-              command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+            tcpSocket:
+              port: 27017
             initialDelaySeconds: 60
-            periodSeconds: 30
-            timeoutSeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
             failureThreshold: 6
           resources:
             requests:
