@@ -9,7 +9,7 @@ These manifests deploy the full platform into the `elearning` namespace:
 
 ## Prerequisites
 
-- A Kubernetes cluster with an NGINX Ingress Controller installed
+- An Ingress controller. On k3s, Traefik is installed by default and `ingress.yaml` uses `ingressClassName: traefik`. For a cluster with NGINX Ingress Controller, change the class to `nginx` and add the matching annotations.
 - `kubectl` configured against that cluster
 - Access to `ghcr.io/sen-se1/elearning-microservice-platform/*:latest` (public images, or configure an image pull secret)
 
@@ -20,12 +20,12 @@ These manifests deploy the full platform into the `elearning` namespace:
    ```bash
    kubectl create namespace elearning --dry-run=client -o yaml | kubectl apply -f -
    kubectl -n elearning create secret generic app-secrets \
-     --from-literal=JWT_SECRET_KEY='...' \
-     --from-literal=EMAIL_PASSWORD='...' \
-     --from-literal=NVIDIA_API_KEY='...' \
-     --from-literal=POSTGRES_PASSWORD='...' \
+     --from-literal=JWT_SECRET_KEY='your_jwt_secret_key' \
+     --from-literal=EMAIL_PASSWORD='your_gmail_app_password' \
+     --from-literal=NVIDIA_API_KEY='your_nvidia_api_key' \
+     --from-literal=POSTGRES_PASSWORD='your_postgres_password' \
      --from-literal=MONGODB_URI='mongodb://mongo:27017/learning_platform' \
-     --from-literal=POSTGRES_URL='postgresql://learning_user:...@postgres:5432/learning_platform' \
+     --from-literal=POSTGRES_URL='postgresql://learning_user:your_postgres_password@postgres:5432/learning_platform' \
      --dry-run=client -o yaml | kubectl apply -f -
    ```
 
@@ -65,6 +65,48 @@ kubectl -n elearning logs deployment/course-service --tail=50
 ```
 
 Then browse to the Ingress host (default: `http://elearning.local`).
+
+## Traefik ingress on k3s
+
+Traefik is the default IngressClass in k3s. If you applied an older manifest with `ingressClassName: nginx`, patch the existing Ingress:
+
+```bash
+kubectl -n elearning patch ingress elearning-ingress --type=json -p='[
+  {"op":"replace","path":"/spec/ingressClassName","value":"traefik"}
+]'
+
+kubectl -n elearning get ingress elearning-ingress
+kubectl -n elearning describe ingress elearning-ingress
+```
+
+The `ADDRESS` column should list the k3s node IPs. Find them with:
+
+```bash
+kubectl -n kube-system get svc traefik
+kubectl get nodes -o wide
+```
+
+Traefik listens on node port 80. Add one of those IPs to `/etc/hosts` on every machine that needs browser access:
+
+```bash
+sudo sh -c 'echo "<NODE_IP> elearning.local" >> /etc/hosts'
+```
+
+On Windows, add the same line to `C:\Windows\System32\drivers\etc\hosts`.
+
+Test without changing DNS:
+
+```bash
+curl -I -H 'Host: elearning.local' http://<NODE_IP>/
+```
+
+Expected result:
+
+```text
+HTTP/1.1 200 OK
+Server: nginx/1.31.11
+X-Powered-By: Next.js
+```
 
 ## Notes
 
