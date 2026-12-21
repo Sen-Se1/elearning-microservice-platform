@@ -16,11 +16,16 @@ spec:
         app: course-service
     spec:
       securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
         fsGroup: 1000
       containers:
         - name: course-service
           image: ghcr.io/sen-se1/elearning-microservice-platform/course-service:latest
           imagePullPolicy: Always
+          command: ["sh", "-c"]
+          args:
+            - 'exec uvicorn app.main:app --host 0.0.0.0 --port "${COURSE_SERVICE_PORT}"'
           ports:
             - name: http
               containerPort: 8001
