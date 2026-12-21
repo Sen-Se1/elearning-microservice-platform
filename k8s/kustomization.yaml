@@ -2,32 +2,38 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-  - namespace.yaml
-  - configmap.yaml
-  - gateway-configmap.yaml
-  - postgres-init-configmap.yaml
-  - pvc.yaml
-  - databases.yaml
-  - gateway.yaml
-  - user-service.yaml
-  - course-service.yaml
-  - analytics-service.yaml
-  - ai-tutor-service.yaml
-  - learning-portal.yaml
-  - n8n.yaml
-  - ingress.yaml
-  - network-policies.yaml
+- namespace.yaml
+- configmap.yaml
+- gateway-configmap.yaml
+- postgres-init-configmap.yaml
+- pvc.yaml
+- databases.yaml
+- gateway.yaml
+- user-service.yaml
+- course-service.yaml
+- analytics-service.yaml
+- ai-tutor-service.yaml
+- learning-portal.yaml
+- n8n.yaml
+- ingress.yaml
+- network-policies.yaml
 
 images:
-  - name: ghcr.io/sen-se1/elearning-microservice-platform/gateway
-    newTag: latest
-  - name: ghcr.io/sen-se1/elearning-microservice-platform/user-service
-    newTag: latest
-  - name: ghcr.io/sen-se1/elearning-microservice-platform/course-service
-    newTag: latest
-  - name: ghcr.io/sen-se1/elearning-microservice-platform/analytics-service
-    newTag: latest
-  - name: ghcr.io/sen-se1/elearning-microservice-platform/ai-tutor-service
-    newTag: latest
-  - name: ghcr.io/sen-se1/elearning-microservice-platform/learning-portal
-    newTag: latest
+- name: ghcr.io/sen-se1/elearning-microservice-platform/ai-tutor-service
+  newName: ghcr.io/sen-se1/elearning-microservice-platform/ai-tutor-service
+  newTag: f86fac175338f5da0d54b800f47eaba5162e2b13
+- name: ghcr.io/sen-se1/elearning-microservice-platform/analytics-service
+  newName: ghcr.io/sen-se1/elearning-microservice-platform/analytics-service
+  newTag: f86fac175338f5da0d54b800f47eaba5162e2b13
+- name: ghcr.io/sen-se1/elearning-microservice-platform/course-service
+  newName: ghcr.io/sen-se1/elearning-microservice-platform/course-service
+  newTag: f86fac175338f5da0d54b800f47eaba5162e2b13
+- name: ghcr.io/sen-se1/elearning-microservice-platform/gateway
+  newName: ghcr.io/sen-se1/elearning-microservice-platform/gateway
+  newTag: f86fac175338f5da0d54b800f47eaba5162e2b13
+- name: ghcr.io/sen-se1/elearning-microservice-platform/learning-portal
+  newName: ghcr.io/sen-se1/elearning-microservice-platform/learning-portal
+  newTag: f86fac175338f5da0d54b800f47eaba5162e2b13
+- name: ghcr.io/sen-se1/elearning-microservice-platform/user-service
+  newName: ghcr.io/sen-se1/elearning-microservice-platform/user-service
+  newTag: f86fac175338f5da0d54b800f47eaba5162e2b13
