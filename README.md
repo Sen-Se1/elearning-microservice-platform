@@ -63,58 +63,12 @@ graph TD
 
 ### Prerequisites
 
-- Docker and Docker Compose installed.
 
-### Installation & Deployment
-
-1. **Clone the repository:**
-   ```bash
-   git clone <repository-url>
-   cd elearning-microservice-platform
-   ```
-
-2. **Configure Environment Variables:**
-   Copy `.env.example` to `.env` and fill in any required secrets (the example file contains secure defaults for local development).
-   ```bash
-   cp .env.example .env
-   ```
-
-3. **Launch the platform (Docker Compose):**
-   Use the production docker-compose file which sets up the API Gateway and routes all traffic internally.
-   ```bash
-   docker compose -f docker-compose.prod.yml up -d --build
-   ```
-
-4. **Launch the platform (Kubernetes):**
-   Deploy the microservices to a Kubernetes cluster using the provided deployment scripts.
-   ```bash
-   # Windows (PowerShell)
-   .\k8s\deploy.ps1
-
-   # Linux/macOS
-   chmod +x ./k8s/deploy.sh
-   ./k8s/deploy.sh
-   ```
-
-5. **Access the services:**
-   - **Frontend Learning Portal:** `http://localhost`
-   - **n8n Editor:** `http://localhost:5678`
 
 ## 📁 Project Structure
 
 ```text
-elearning-microservice-platform/
-├── backend/
-│   ├── analytics-service/   # Tracking & Trends (FastAPI)
-│   ├── course-service/      # Content Management (FastAPI)
-│   ├── user-service/        # Identity Management (Node.js)
-│   └── ai-tutor-service/    # AI Assistance with Nvidia Nemotron-3.5-super-vl (FastAPI)
-├── k8s/                     # Kubernetes Manifests & Deployment Scripts
-├── learning-portal/         # Frontend Next.js Application
-├── gateway/                 # Nginx Configuration
-├── docker-compose.yml       # Development Orchestration
-├── docker-compose.prod.yml  # Production Orchestration with Gateway
-└── README.md                # Project Documentation
+
 ```
 
 ## 🎓 Master DevOps & Cloud - 2026
