@@ -1,5 +1,3 @@
-# Persistent volumes for the stateful parts of the platform.
-# StatefulSets (Mongo/Postgres/Redis) create their own claims via volumeClaimTemplates.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

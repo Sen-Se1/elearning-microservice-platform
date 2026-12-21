@@ -12,11 +12,9 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    # Change this host to your real DNS name.
     - host: elearning.local
       http:
         paths:
-          # The nginx gateway performs the internal routing to each microservice.
           - path: /
             pathType: Prefix
             backend:
