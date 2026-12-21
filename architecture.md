@@ -245,7 +245,7 @@ flowchart LR
     end
 
     %% Secondary Actors / Systems (Right)
-    Gemini[AI Tutor - Google Gemini]
+    Nemotron[AI Tutor - Nvidia Nemotron-3.5-super-vl]
     N8N[n8n Automation]
     AnalyticSvc[Analytics Service]
 
@@ -276,8 +276,8 @@ flowchart LR
     UC_Quiz -. "«extend»" .-> UC_Chat
 
     %% ── Use Case to System associations ──
-    UC_Chat --- Gemini
-    UC_Quiz --- Gemini
+    UC_Chat --- Nemotron
+    UC_Quiz --- Nemotron
     UC_Feedback --- N8N
     UC_Enroll --- AnalyticSvc
     UC_Analytics --- AnalyticSvc
@@ -496,7 +496,7 @@ sequenceDiagram
     
     Learner->>Portal: Watches lesson & Asks a question
     Portal->>AISvc: POST /api/v1/tutor/chat
-    AISvc-->>Portal: Returns AI response (Google Gemini)
+    AISvc-->>Portal: Returns AI response (Nvidia Nemotron-3.5-super-vl)
     
     Learner->>Portal: Completes course & Leaves Feedback
     Portal->>CourseSvc: POST /api/v1/feedback/
@@ -534,7 +534,7 @@ flowchart TD
             UploadsVol[("Docker Volume: course_data_upload<br/>Mount: /app/upload")]
         end
         
-        GeminiCloud["Google Gemini Cloud API<br/>HTTPS (REST)"]
+        NemotronCloud["Nvidia Nemotron-3.5-super-vl Cloud API<br/>HTTPS (REST)"]
     end
     
     Client((Browser Learner/Instructor)) -->|HTTP:80| Gateway
@@ -552,5 +552,5 @@ flowchart TD
     CourseSvc -->|Filesystem Mount| UploadsVol
     AnalyticsSvc -->|SQLAlchemy| PG
     AnalyticsSvc -->|Redis-py| Redis
-    AITutorSvc -->|REST API / HTTPS| GeminiCloud
+    AITutorSvc -->|REST API / HTTPS| NemotronCloud
 ```
