@@ -12,7 +12,8 @@ networks:
 
 services:
   api-gateway:
-    build: ./gateway
+    # build: ./gateway
+    image: ghcr.io/sen-se1/elearning-microservice-platform/gateway:latest
     container_name: api-gateway
     ports:
       - "80:8000"
@@ -26,7 +27,8 @@ services:
       - learning-platform
 
   user-service:
-    build: ./backend/user-service
+    # build: ./backend/user-service
+    image: ghcr.io/sen-se1/elearning-microservice-platform/user-service:latest
     container_name: user-service
     environment:
       - USER_SERVICE_ENV=${USER_SERVICE_ENV}
@@ -49,7 +51,8 @@ services:
       - learning-platform
 
   course-service:
-    build: ./backend/course-service
+    # build: ./backend/course-service
+    image: ghcr.io/sen-se1/elearning-microservice-platform/course-service:latest
     container_name: course-service
     environment:
       - COURSE_SERVICE_PORT=${COURSE_SERVICE_PORT}
@@ -74,7 +77,8 @@ services:
       - learning-platform
 
   analytics-service:
-    build: ./backend/analytics-service
+    # build: ./backend/analytics-service
+    image: ghcr.io/sen-se1/elearning-microservice-platform/analytics-service:latest
     container_name: analytics-service
     environment:
       - APP_NAME=${APP_NAME}
@@ -98,7 +102,8 @@ services:
       - learning-platform
 
   ai-tutor-service:
-    build: ./backend/ai-tutor-service
+    # build: ./backend/ai-tutor-service
+    image: ghcr.io/sen-se1/elearning-microservice-platform/ai-tutor-service:latest
     container_name: ai-tutor-service
     environment:
       - APP_NAME=${APP_NAME}
@@ -174,10 +179,11 @@ services:
       - learning-platform
 
   learning-portal:
-    build:
-      context: ./learning-portal
-      args:
-        - NEXT_PUBLIC_GATEWAY_URL=${NEXT_PUBLIC_GATEWAY_URL}
+    # build:
+      # context: ./learning-portal
+      # args:
+        # - NEXT_PUBLIC_GATEWAY_URL=${NEXT_PUBLIC_GATEWAY_URL}
+    image: ghcr.io/sen-se1/elearning-microservice-platform/learning-portal:latest
     container_name: learning-portal
     environment:
       - NEXT_PUBLIC_USER_SERVICE_URL=${NEXT_PUBLIC_USER_SERVICE_URL}
