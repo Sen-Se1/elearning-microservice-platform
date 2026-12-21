@@ -40,7 +40,7 @@ export default function LandingPage() {
                 <Sparkles className="w-3 h-3" /> AI-Powered Learning
               </Badge>
               <h1 className="text-5xl md:text-7xl font-extrabold font-outfit mb-6 tracking-tight leading-[1.1]">
-                dndhbhubdhfbdh Any Skill with <br />
+                Master Any Skill with <br />
                 <span className="gradient-text">Personalized AI Tutoring</span>
               </h1>
               <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
