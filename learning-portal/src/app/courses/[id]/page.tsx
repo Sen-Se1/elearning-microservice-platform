@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Navbar } from '@/components/shared/Navbar';
 import { courseApi, analyticsApi, userApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/apiErrors';
 import { Course, Lesson } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -103,7 +104,7 @@ export default function CourseDetailPage() {
       setMyRating(5);
       toast.success('Review submitted!');
     } catch (e: any) {
-      toast.error(e.response?.data?.detail || 'Failed to submit review');
+      toast.error(getApiErrorMessage(e, 'Failed to submit review'));
     } finally {
       setSubmittingFeedback(false);
     }
@@ -117,7 +118,7 @@ export default function CourseDetailPage() {
         router.push(`/courses/${id}/lessons/${lessons[0].id}`);
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || 'Failed to enroll. Please login first.');
+      toast.error(getApiErrorMessage(error, 'Failed to enroll. Please login first.'));
     }
   };
 

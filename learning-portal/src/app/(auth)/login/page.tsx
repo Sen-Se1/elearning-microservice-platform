@@ -8,6 +8,7 @@ import * as z from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/components/shared/AuthProvider';
 import { userApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/apiErrors';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -51,7 +52,7 @@ export default function LoginPage() {
       // So response.data.data is the user object.
       login(token, user, { message: 'Successfully logged in!', redirect: '/courses' });
     } catch (error: any) {
-      const message = error.response?.data?.message || 'Login failed. Please check your credentials.';
+      const message = getApiErrorMessage(error, 'Login failed. Please check your credentials.');
       toast.error(message);
     } finally {
       setIsLoading(false);

@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/shared/AuthProvider';
 import { userPublicApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/apiErrors';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,7 +44,7 @@ export default function ForgotPasswordPage() {
       setSent(true);
       toast.success('Reset link sent! Check your inbox.');
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Something went wrong. Please try again.');
+      toast.error(getApiErrorMessage(error, 'Something went wrong. Please try again.'));
     } finally {
       setIsLoading(false);
     }

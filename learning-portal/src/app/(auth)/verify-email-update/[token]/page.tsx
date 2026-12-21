@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/components/shared/AuthProvider';
 import { userApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/apiErrors';
 import { BookOpen, CheckCircle2, XCircle, Loader2, Mail, ArrowRight, ShieldCheck, LogIn } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -34,7 +35,7 @@ export default function VerifyEmailUpdatePage() {
           setStatus('unauthorized');
         } else {
           setStatus('error');
-          setErrorMessage(error.response?.data?.message || 'Verification failed. The link may be invalid or expired.');
+          setErrorMessage(getApiErrorMessage(error, 'Verification failed. The link may be invalid or expired.'));
         }
       }
     };

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Navbar } from '@/components/shared/Navbar';
 import { useAuth } from '@/components/shared/AuthProvider';
 import { courseApi, analyticsApi, userApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/apiErrors';
 import { Course } from '@/types';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -230,7 +231,7 @@ export default function InstructorPage() {
       setShowModal(false);
       fetchMyCourses();
     } catch (e: any) {
-      toast.error(e.response?.data?.detail || 'Operation failed');
+      toast.error(getApiErrorMessage(e, 'Operation failed'));
     } finally {
       setSaving(false);
     }
@@ -392,7 +393,7 @@ export default function InstructorPage() {
       setShowLessonForm(false);
       fetchLessons(activeCourseForLessons.id);
     } catch (e: any) {
-      toast.error(e.response?.data?.detail || 'Lesson operation failed');
+      toast.error(getApiErrorMessage(e, 'Lesson operation failed'));
     } finally {
       setLessonSaving(false);
     }

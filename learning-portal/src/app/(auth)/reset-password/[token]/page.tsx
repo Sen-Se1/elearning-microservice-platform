@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { userPublicApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/apiErrors';
 import { useAuth } from '@/components/shared/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -58,7 +59,7 @@ export default function ResetPasswordPage() {
         });
       }, 2000);
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Reset link may be invalid or expired.');
+      toast.error(getApiErrorMessage(error, 'Reset link may be invalid or expired.'));
     } finally {
       setIsLoading(false);
     }

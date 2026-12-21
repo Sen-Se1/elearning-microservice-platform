@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Navbar } from '@/components/shared/Navbar';
 import { useAuth } from '@/components/shared/AuthProvider';
 import { userApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/apiErrors';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -114,7 +115,7 @@ export default function ProfilePage() {
       await userApi.put('/update-me', data);
       toast.success('Profile updated successfully!');
     } catch (e: any) {
-      toast.error(e.response?.data?.message || 'Update failed');
+      toast.error(getApiErrorMessage(e, 'Update failed'));
     } finally {
       setSaving(false);
     }
@@ -134,7 +135,7 @@ export default function ProfilePage() {
       
       passwordForm.reset();
     } catch (e: any) {
-      toast.error(e.response?.data?.message || 'Password change failed');
+      toast.error(getApiErrorMessage(e, 'Password change failed'));
     } finally {
       setSaving(false);
     }
@@ -147,7 +148,7 @@ export default function ProfilePage() {
       toast.success('Verification link sent to your new email!');
       emailForm.reset();
     } catch (e: any) {
-      toast.error(e.response?.data?.message || 'Email update request failed');
+      toast.error(getApiErrorMessage(e, 'Email update request failed'));
     } finally {
       setSaving(false);
     }

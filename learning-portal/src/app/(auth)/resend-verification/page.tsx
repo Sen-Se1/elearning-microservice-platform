@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/shared/AuthProvider';
 import { userPublicApi } from '@/lib/api';
+import { getApiErrorMessage } from '@/lib/apiErrors';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -48,7 +49,7 @@ export default function ResendVerificationPage() {
       setIsSent(true);
       toast.success('Verification email resent! Please check your inbox.');
     } catch (error: any) {
-      const message = error.response?.data?.message || 'Failed to resend verification email.';
+      const message = getApiErrorMessage(error, 'Failed to resend verification email.');
       toast.error(message);
     } finally {
       setIsLoading(false);
