@@ -1,5 +1,3 @@
-# Deploy to Kubernetes, creating app-secrets from the command line (secret.yaml is NOT applied).
-# Values come from environment variables; any missing one is asked interactively.
 $ErrorActionPreference = "Stop"
 $K8s = Join-Path $PSScriptRoot "..\k8s"
 $Ns = "elearning"

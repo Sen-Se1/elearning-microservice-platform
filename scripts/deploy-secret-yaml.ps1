@@ -1,5 +1,3 @@
-# Deploy to Kubernetes, using the values in k8s\secret.yaml.
-# Edit k8s\secret.yaml first. Do not commit real values.
 $ErrorActionPreference = "Stop"
 $K8s = Join-Path $PSScriptRoot "..\k8s"
 $Ns = "elearning"

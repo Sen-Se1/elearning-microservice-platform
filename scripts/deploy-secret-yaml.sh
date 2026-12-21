@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Deploy to Kubernetes, using the values in k8s/secret.yaml.
-# Edit k8s/secret.yaml first. Do not commit real values.
 set -euo pipefail
 K8S="$(cd "$(dirname "$0")/../k8s" && pwd)"
 NS=elearning
