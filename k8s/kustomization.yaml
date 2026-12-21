@@ -17,3 +17,4 @@ resources:
   - learning-portal.yaml
   - n8n.yaml
   - ingress.yaml
+  - network-policies.yaml
