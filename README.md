@@ -166,11 +166,16 @@ kubectl delete namespace elearning   # deletes the whole deployment, including i
 
 See [k8s/README.md](k8s/README.md) for manual commands, TLS and troubleshooting.
 
+## 🔄 GitOps with ArgoCD
+
+See [argocd/README.md](argocd/README.md).
+
 ## 📁 Project Structure
 
 ```text
 elearning-microservice-platform/
 ├── .github/workflows/ci.yml   # Tests, Trivy scan, push images to GHCR
+├── argocd/                    # ArgoCD Application (GitOps)
 ├── backend/
 │   ├── ai-tutor-service/      # AI Q&A and quizzes (FastAPI)
 │   ├── analytics-service/     # Events and metrics (FastAPI)

@@ -11,6 +11,7 @@ if grep -Eq '^[^#]*CHANGE_ME' "$K8S/secret.yaml"; then
   exit 1
 fi
 
+kubectl apply -f "$K8S/namespace.yaml" -f "$K8S/secret.yaml"
 kubectl apply -k "$K8S"
 
 # Restart so pods pick up changed secrets/config

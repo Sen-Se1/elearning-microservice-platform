@@ -6,7 +6,6 @@ resources:
   - configmap.yaml
   - gateway-configmap.yaml
   - postgres-init-configmap.yaml
-  - secret.yaml
   - pvc.yaml
   - databases.yaml
   - gateway.yaml
@@ -18,3 +17,17 @@ resources:
   - n8n.yaml
   - ingress.yaml
   - network-policies.yaml
+
+images:
+  - name: ghcr.io/sen-se1/elearning-microservice-platform/gateway
+    newTag: latest
+  - name: ghcr.io/sen-se1/elearning-microservice-platform/user-service
+    newTag: latest
+  - name: ghcr.io/sen-se1/elearning-microservice-platform/course-service
+    newTag: latest
+  - name: ghcr.io/sen-se1/elearning-microservice-platform/analytics-service
+    newTag: latest
+  - name: ghcr.io/sen-se1/elearning-microservice-platform/ai-tutor-service
+    newTag: latest
+  - name: ghcr.io/sen-se1/elearning-microservice-platform/learning-portal
+    newTag: latest

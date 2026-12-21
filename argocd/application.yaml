@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: elearning
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Sen-Se1/elearning-microservice-platform.git
+    targetRevision: Master-DevOps-2
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: elearning
+  syncPolicy:
+    automated:
+      prune: true      # delete resources removed from Git
+      selfHeal: true   # revert manual changes in the cluster
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

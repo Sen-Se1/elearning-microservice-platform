@@ -53,7 +53,7 @@ kubectl apply -f k8s/gateway.yaml -f k8s/user-service.yaml -f k8s/course-service
   -f k8s/n8n.yaml -f k8s/ingress.yaml
 ```
 
-> If you create `app-secrets` separately, remove `secret.yaml` from `k8s/kustomization.yaml` before applying, or `kubectl apply -k` will overwrite it.
+> `secret.yaml` is not part of `kustomization.yaml`: create `app-secrets` (step 1 above) or run `kubectl apply -f k8s/secret.yaml` before `kubectl apply -k k8s`.
 
 ## Verify
 

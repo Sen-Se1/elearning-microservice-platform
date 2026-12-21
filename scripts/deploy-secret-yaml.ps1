@@ -13,6 +13,7 @@ Invoke-Kubectl config current-context
 if (Select-String -Path "$K8s\secret.yaml" -Pattern '^[^#]*CHANGE_ME' -Quiet) {
     throw "Replace every CHANGE_ME value in k8s\secret.yaml first."
 }
+Invoke-Kubectl apply -f "$K8s\namespace.yaml" -f "$K8s\secret.yaml"
 Invoke-Kubectl apply -k $K8s
 
 # Restart so pods pick up changed secrets/config
