@@ -118,6 +118,9 @@ kubectl -n monitoring exec deploy/prometheus -- wget -qO- localhost:9090/api/v1/
 # a service endpoint answers in Prometheus exposition format
 kubectl -n elearning exec deploy/course-service -- \
   python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8001/metrics').read()[:200])"
+# send a test alert to Alertmanager to verify email notifications
+kubectl -n monitoring exec deploy/alertmanager -- wget -qO- --header="Content-Type: application/json" --post-data='[{"labels":{"alertname":"TestEmailAlert","severity":"critical","service":"demo"},"annotations":{"summary":"Test alert from Alertmanager","description":"If you received this, email alerts are working!"}}]' http://localhost:9093/api/v2/alerts
+kubectl -n monitoring logs deploy/alertmanager --tail=20
 ```
 
 ## Storage
