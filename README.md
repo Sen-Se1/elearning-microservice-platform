@@ -177,6 +177,10 @@ kubectl apply -k monitoring
 # or via GitOps
 kubectl apply -f argocd/monitoring-application.yaml
 ```
+After adding or editing any dashboard under `grafana/*.json`, regenerate the ConfigMap (validates JSON and packages the files into `monitoring/grafana-dashboards-configmap.yaml`), then commit and push for ArgoCD to sync:
+```bash
+./scripts/build-grafana-dashboards-configmap.sh
+```
 Access: `http://grafana.elearning.local` (admin/admin) and `http://prometheus.elearning.local` after adding those hosts to `/etc/hosts`. Details: [monitoring/README.md](monitoring/README.md).
 
 ## 📁 Project Structure

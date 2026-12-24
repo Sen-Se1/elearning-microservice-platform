@@ -32,7 +32,7 @@ kubectl -n argocd get applications
 ## 4. Open the UI
 
 ```bash
-kubectl -n argocd port-forward --address 0.0.0.0 svc/argocd-server 8080:443
+kubectl -n argocd port-forward svc/argocd-server 8080:443
 ```
 
 In another terminal, get the initial `admin` password:
@@ -41,7 +41,7 @@ In another terminal, get the initial `admin` password:
 kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo
 ```
 
-Open `https://<NODE_IP>:8080` (self-signed certificate) and log in.
+Open `https://localhost:8080` (self-signed certificate) and log in.
 
 ## Demo
 
