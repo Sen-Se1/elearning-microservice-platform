@@ -170,12 +170,21 @@ See [k8s/README.md](k8s/README.md) for manual commands, TLS and troubleshooting.
 
 See [argocd/README.md](argocd/README.md).
 
+## 📈 Supervision (Prometheus + Grafana)
+The backend services expose Prometheus metrics (`http_requests_total`, `http_request_duration_seconds`, process metrics). The `monitoring/` folder deploys Prometheus, Grafana, kube-state-metrics and node-exporter into the `monitoring` namespace, with alert rules for service availability, error rates, latency, crash loops and node saturation. Dashboards live as importable JSON under `grafana/` and are provisioned into Grafana automatically.
+```bash
+kubectl apply -k monitoring
+# or via GitOps
+kubectl apply -f argocd/monitoring-application.yaml
+```
+Access: `http://grafana.elearning.local` (admin/admin) and `http://prometheus.elearning.local` after adding those hosts to `/etc/hosts`. Details: [monitoring/README.md](monitoring/README.md).
+
 ## 📁 Project Structure
 
 ```text
 elearning-microservice-platform/
 ├── .github/workflows/ci.yml   # Tests, Trivy scan, push images to GHCR
-├── argocd/                    # ArgoCD Application (GitOps)
+├── argocd/                    # ArgoCD Applications (GitOps)
 ├── backend/
 │   ├── ai-tutor-service/      # AI Q&A and quizzes (FastAPI)
 │   ├── analytics-service/     # Events and metrics (FastAPI)
@@ -183,9 +192,14 @@ elearning-microservice-platform/
 │   ├── user-service/          # Auth and profiles (Node.js)
 │   └── n8n/                   # Feedback workflow export
 ├── gateway/                   # Nginx API gateway
+├── grafana/                   # Grafana dashboards (importable JSON)
+│   ├── elearning-platform-overview.json
+│   └── elearning-kubernetes-cluster.json
 ├── k8s/                       # Kubernetes manifests (Kustomize)
 ├── learning-portal/           # Next.js frontend
+├── monitoring/                # Prometheus + Grafana + exporters (Kustomize)
 ├── scripts/                   # Kubernetes auto-deploy scripts
+│   ├── build-grafana-dashboards-configmap.sh
 │   ├── deploy-secret-cmd.sh   # Linux/macOS, secret from command line
 │   ├── deploy-secret-cmd.ps1  # Windows, secret from command line
 │   ├── deploy-secret-yaml.sh  # Linux/macOS, secret from secret.yaml

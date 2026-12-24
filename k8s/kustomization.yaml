@@ -17,6 +17,7 @@ resources:
 - n8n.yaml
 - ingress.yaml
 - network-policies.yaml
+- monitoring-scrape-policy.yaml
 
 images:
 - name: ghcr.io/sen-se1/elearning-microservice-platform/ai-tutor-service

@@ -8,6 +8,7 @@ import os
 
 from .core.config import get_settings
 from .database import create_tables, engine
+from .metrics import PrometheusMetricsMiddleware, prometheus_metrics
 from .api.v1 import courses, lessons, enrollments, feedback
 from .api.dependencies import get_database
 
@@ -53,6 +54,10 @@ app = FastAPI(
     redoc_url="/api/v1/redoc",
     lifespan=lifespan
 )
+
+# Prometheus instrumentation (request count/latency + /metrics endpoint)
+app.add_middleware(PrometheusMetricsMiddleware)
+app.add_api_route("/metrics", prometheus_metrics, include_in_schema=False)
 
 # Configure CORS
 app.add_middleware(

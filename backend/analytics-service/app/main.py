@@ -2,6 +2,7 @@ from fastapi import FastAPI, Depends
 from sqlalchemy import text
 import logging
 from .routes import events, metrics
+from .metrics import PrometheusMetricsMiddleware, prometheus_metrics
 from .database import engine, Base
 from .auth import get_current_user
 from .models.analytics import SCHEMA_NAME
@@ -28,6 +29,14 @@ app = FastAPI(
 
 # --- CORS MIDDLEWARES ---
 app.add_middleware(GranularCORSMiddleware)
+
+# --- Prometheus instrumentation ---
+# Business metrics stay under /metrics; the Prometheus exposition endpoint is
+# served at /metrics/prometheus to avoid clashing with the analytics API.
+app.add_middleware(PrometheusMetricsMiddleware)
+app.add_api_route(
+    "/metrics/prometheus", prometheus_metrics, include_in_schema=False
+)
 
 app.include_router(events.router)
 app.include_router(metrics.router)

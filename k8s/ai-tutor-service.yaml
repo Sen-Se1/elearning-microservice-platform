@@ -14,6 +14,10 @@ spec:
     metadata:
       labels:
         app: ai-tutor-service
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8004"
+        prometheus.io/path: "/metrics"
     spec:
       containers:
         - name: ai-tutor-service

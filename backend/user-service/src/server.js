@@ -9,6 +9,7 @@ const mongoSanitize = require("express-mongo-sanitize");
 const { xss } = require("express-xss-sanitizer");
 const ApiError = require("./utils/apiError");
 const globalError = require("./middleware/errorMiddleware");
+const { promMetrics, register } = require("./middleware/promMetrics");
 const dbConnection = require("./config/db");
 const mountRoutes = require("./routes");
 const { globalLimiter } = require("./utils/rateLimiter");
@@ -32,6 +33,13 @@ if (process.env.USER_SERVICE_ENV === "development") {
   app.use(morgan("dev"));
   console.log(`mode: ${process.env.USER_SERVICE_ENV}`);
 }
+
+// Prometheus instrumentation: request count/latency + /metrics endpoint
+app.use(promMetrics);
+app.get("/metrics", async (_req, res) => {
+  res.set("Content-Type", register.contentType);
+  res.send(await register.metrics());
+});
 
 app.use("/api", globalLimiter);
 app.use("/media", express.static(path.join(__dirname, "media")));

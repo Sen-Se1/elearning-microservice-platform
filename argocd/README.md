@@ -48,3 +48,13 @@ Open `https://<NODE_IP>:8080` (self-signed certificate) and log in.
 - **CI to cluster:** change something in a service and push. A `chore(deploy)` commit appears and ArgoCD rolls out the new pods (it polls Git every few minutes, or click **Refresh**).
 - **Self-heal:** run `kubectl -n elearning scale deployment/course-service --replicas=3`. ArgoCD restores it to 1.
 - **Rollback:** `git revert` the `chore(deploy)` commit and push.
+
+## Monitoring application
+The Prometheus / Grafana stack is a second application, kept separate from the platform one so each can be synced and rolled back on its own:
+
+```bash
+kubectl apply -f argocd/monitoring-application.yaml
+kubectl -n argocd get applications
+```
+
+It watches the `monitoring/` path with the same automated prune/self-heal policy. See [monitoring/README.md](../monitoring/README.md).

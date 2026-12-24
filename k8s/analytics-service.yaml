@@ -14,6 +14,10 @@ spec:
     metadata:
       labels:
         app: analytics-service
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8003"
+        prometheus.io/path: "/metrics/prometheus"
     spec:
       containers:
         - name: analytics-service

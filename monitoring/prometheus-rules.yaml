@@ -1,0 +1,104 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-rules
+  namespace: monitoring
+  labels:
+    app: prometheus
+data:
+  elearning-alerts.yml: |
+    groups:
+      - name: elearning-services
+        rules:
+          - alert: ServiceDown
+            expr: up{job="kubernetes-pods", namespace="elearning"} == 0
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Service {{ $labels.pod }} is unreachable"
+              description: "Prometheus cannot scrape {{ $labels.pod }} ({{ $labels.instance }}) for more than 2 minutes."
+
+          - alert: HttpErrorRateHigh
+            expr: |
+              sum by (service) (rate(http_requests_total{namespace="elearning", status=~"5.."}[5m]))
+                /
+              sum by (service) (rate(http_requests_total{namespace="elearning"}[5m])) > 0.05
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: "5xx error rate above 5% on {{ $labels.service }}"
+              description: "{{ $labels.service }} is failing more than 5% of its requests over the last 5 minutes."
+
+          - alert: HttpLatencyHigh
+            expr: |
+              histogram_quantile(0.95,
+                sum by (le, service) (rate(http_request_duration_seconds_bucket{namespace="elearning"}[5m]))
+              ) > 2
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: "p95 latency above 2s on {{ $labels.service }}"
+              description: "95th percentile request latency of {{ $labels.service }} stayed above 2 seconds for 10 minutes."
+
+      - name: kubernetes-workloads
+        rules:
+          - alert: PodCrashLooping
+            expr: increase(kube_pod_container_status_restarts_total{namespace="elearning"}[30m]) > 3
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Pod {{ $labels.pod }} keeps restarting"
+              description: "Container {{ $labels.container }} in {{ $labels.pod }} restarted more than 3 times in the last 30 minutes."
+
+          - alert: PodNotReady
+            expr: kube_pod_status_ready{namespace="elearning", condition="false"} == 1
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Pod {{ $labels.pod }} is not Ready"
+              description: "{{ $labels.pod }} failed to become Ready for more than 10 minutes."
+
+          - alert: DeploymentReplicasUnavailable
+            expr: kube_deployment_status_replicas_available{namespace="elearning"} < kube_deployment_spec_replicas{namespace="elearning"}
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Deployment {{ $labels.deployment }} runs below its replica count"
+              description: "Deployment {{ $labels.deployment }} has fewer available replicas than requested for more than 10 minutes."
+
+      - name: nodes
+        rules:
+          - alert: NodeHighCPU
+            expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 90
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Node {{ $labels.instance }} CPU above 90%"
+              description: "Average CPU usage of node {{ $labels.instance }} stayed above 90% for 10 minutes."
+
+          - alert: NodeLowMemory
+            expr: 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 10
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Node {{ $labels.instance }} has less than 10% free memory"
+              description: "Available memory on {{ $labels.instance }} dropped below 10% of the total."
+
+          - alert: NodeFilesystemAlmostFull
+            expr: |
+              100 * node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+                / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"} < 15
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Filesystem on {{ $labels.instance }} is almost full"
+              description: "Mount {{ $labels.mountpoint }} on {{ $labels.instance }} has less than 15% free space."
