@@ -22,19 +22,19 @@ resources:
 images:
 - name: ghcr.io/sen-se1/elearning-microservice-platform/ai-tutor-service
   newName: ghcr.io/sen-se1/elearning-microservice-platform/ai-tutor-service
-  newTag: 862523495160a6fd517810c7a77dfaba69714177
+  newTag: 155cdbfe526b095e569d3e0a8548fd5969aa2fc4
 - name: ghcr.io/sen-se1/elearning-microservice-platform/analytics-service
   newName: ghcr.io/sen-se1/elearning-microservice-platform/analytics-service
-  newTag: 862523495160a6fd517810c7a77dfaba69714177
+  newTag: 155cdbfe526b095e569d3e0a8548fd5969aa2fc4
 - name: ghcr.io/sen-se1/elearning-microservice-platform/course-service
   newName: ghcr.io/sen-se1/elearning-microservice-platform/course-service
-  newTag: 862523495160a6fd517810c7a77dfaba69714177
+  newTag: 155cdbfe526b095e569d3e0a8548fd5969aa2fc4
 - name: ghcr.io/sen-se1/elearning-microservice-platform/gateway
   newName: ghcr.io/sen-se1/elearning-microservice-platform/gateway
-  newTag: 862523495160a6fd517810c7a77dfaba69714177
+  newTag: 155cdbfe526b095e569d3e0a8548fd5969aa2fc4
 - name: ghcr.io/sen-se1/elearning-microservice-platform/learning-portal
   newName: ghcr.io/sen-se1/elearning-microservice-platform/learning-portal
-  newTag: 862523495160a6fd517810c7a77dfaba69714177
+  newTag: 155cdbfe526b095e569d3e0a8548fd5969aa2fc4
 - name: ghcr.io/sen-se1/elearning-microservice-platform/user-service
   newName: ghcr.io/sen-se1/elearning-microservice-platform/user-service
-  newTag: 862523495160a6fd517810c7a77dfaba69714177
+  newTag: 155cdbfe526b095e569d3e0a8548fd5969aa2fc4
