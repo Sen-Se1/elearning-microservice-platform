@@ -4,6 +4,8 @@ resources:
 - namespace.yaml
 - prometheus-configmap.yaml
 - prometheus-rules.yaml
+- alertmanager-config.yaml
+- alertmanager.yaml
 - prometheus.yaml
 - kube-state-metrics.yaml
 - node-exporter.yaml

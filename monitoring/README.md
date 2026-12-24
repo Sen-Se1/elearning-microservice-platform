@@ -77,6 +77,10 @@ Prerequisite: the monitoring stack only makes sense on top of the deployed
 platform (`k8s/`), including the instrumented service images built by CI.
 
 ```bash
+# create the Gmail App Password secret required by Alertmanager
+kubectl -n monitoring create secret generic alertmanager-smtp \
+  --from-literal=smtp_password='YOUR_GMAIL_APP_PASSWORD'
+
 # manual
 kubectl apply -k monitoring
 

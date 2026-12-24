@@ -173,6 +173,11 @@ See [argocd/README.md](argocd/README.md).
 ## 📈 Supervision (Prometheus + Grafana)
 The backend services expose Prometheus metrics (`http_requests_total`, `http_request_duration_seconds`, process metrics). The `monitoring/` folder deploys Prometheus, Grafana, kube-state-metrics and node-exporter into the `monitoring` namespace, with alert rules for service availability, error rates, latency, crash loops and node saturation. Dashboards live as importable JSON under `grafana/` and are provisioned into Grafana automatically.
 ```bash
+# 1. Create the Gmail App Password secret for Alertmanager email alerts
+kubectl -n monitoring create secret generic alertmanager-smtp \
+  --from-literal=smtp_password='YOUR_GMAIL_APP_PASSWORD'
+
+# 2. Deploy the monitoring stack
 kubectl apply -k monitoring
 # or via GitOps
 kubectl apply -f argocd/monitoring-application.yaml
