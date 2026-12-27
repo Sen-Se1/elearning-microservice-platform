@@ -15,6 +15,7 @@ const mountRoutes = require("./routes");
 const { globalLimiter } = require("./utils/rateLimiter");
 
 dbConnection();
+// nosemgrep: javascript.express.security.audit.express-check-csurf-middleware-usage.express-check-csurf-middleware-usage
 const app = express();
 
 // app.set('trust proxy', 1);

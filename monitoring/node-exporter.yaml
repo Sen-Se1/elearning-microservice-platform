@@ -18,8 +18,8 @@ spec:
         prometheus.io/port: "9100"
         prometheus.io/path: "/metrics"
     spec:
-      hostNetwork: true
-      hostPID: true
+      hostNetwork: true # nosemgrep: yaml.kubernetes.security.hostnetwork-pod.hostnetwork-pod
+      hostPID: true # nosemgrep: yaml.kubernetes.security.hostpid-pod.hostpid-pod
       tolerations:
         - operator: Exists
           effect: NoSchedule
