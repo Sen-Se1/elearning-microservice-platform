@@ -17,6 +17,8 @@ spec:
     spec:
       containers:
         - name: n8n
+          securityContext:
+            allowPrivilegeEscalation: false
           image: n8nio/n8n:latest
           imagePullPolicy: IfNotPresent
           ports:

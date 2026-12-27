@@ -25,6 +25,8 @@ spec:
         fsGroup: 1000
       containers:
         - name: course-service
+          securityContext:
+            allowPrivilegeEscalation: false
           image: ghcr.io/sen-se1/elearning-microservice-platform/course-service:latest
           imagePullPolicy: Always
           command: ["sh", "-c"]

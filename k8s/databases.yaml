@@ -29,6 +29,8 @@ spec:
     spec:
       containers:
         - name: mongo
+          securityContext:
+            allowPrivilegeEscalation: false
           image: mongo:7-jammy
           ports:
             - name: mongodb
@@ -103,6 +105,8 @@ spec:
     spec:
       containers:
         - name: postgres
+          securityContext:
+            allowPrivilegeEscalation: false
           image: postgres:15-alpine
           ports:
             - name: postgresql
@@ -190,6 +194,8 @@ spec:
     spec:
       containers:
         - name: redis
+          securityContext:
+            allowPrivilegeEscalation: false
           image: redis:7-alpine
           ports:
             - name: redis

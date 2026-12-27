@@ -34,6 +34,8 @@ spec:
         runAsNonRoot: true
       containers:
         - name: grafana
+          securityContext:
+            allowPrivilegeEscalation: false
           image: grafana/grafana:11.3.0
           imagePullPolicy: IfNotPresent
           env:
