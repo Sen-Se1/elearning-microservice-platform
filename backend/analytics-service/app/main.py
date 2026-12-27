@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Depends
-from sqlalchemy import text
+from sqlalchemy.schema import CreateSchema
 import logging
 from .routes import events, metrics
 from .metrics import PrometheusMetricsMiddleware, prometheus_metrics
@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 # --- DATABASE INITIALIZATION ---
 with engine.connect() as connection:
-    connection.execute(text(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA_NAME}"))
+    connection.execute(CreateSchema(SCHEMA_NAME, if_not_exists=True))
     connection.commit()
 
 Base.metadata.create_all(bind=engine)

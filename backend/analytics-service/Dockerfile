@@ -10,4 +10,7 @@ RUN pip install --no-cache-dir --upgrade pip setuptools wheel \
 
 COPY ./app ./app
 
+RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
+USER appuser
+
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${ANALYTICS_SERVICE_PORT}"]

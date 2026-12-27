@@ -250,17 +250,18 @@ exports.getMe = asyncHandler(async (req, res, next) => {
  */
 exports.updateMe = asyncHandler(async (req, res, next) => {
   const user = req.user;
+  const { firstName, lastName, phone, dateOfBirth, street, city, state, country, zipCode } = req.body;
 
-  const profileFields = ["firstName", "lastName", "phone", "dateOfBirth"];
-  const addressFields = ["street", "city", "state", "country", "zipCode"];
+  if (firstName !== undefined) user.profile.firstName = firstName;
+  if (lastName !== undefined) user.profile.lastName = lastName;
+  if (phone !== undefined) user.profile.phone = phone;
+  if (dateOfBirth !== undefined) user.profile.dateOfBirth = dateOfBirth;
 
-  profileFields.forEach((field) => {
-    if (req.body[field] !== undefined) user.profile[field] = req.body[field];
-  });
-
-  addressFields.forEach((field) => {
-    if (req.body[field] !== undefined) user.address[field] = req.body[field];
-  });
+  if (street !== undefined) user.address.street = street;
+  if (city !== undefined) user.address.city = city;
+  if (state !== undefined) user.address.state = state;
+  if (country !== undefined) user.address.country = country;
+  if (zipCode !== undefined) user.address.zipCode = zipCode;
 
   await user.save({ validateBeforeSave: true });
 

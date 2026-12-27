@@ -14,6 +14,9 @@ RUN pip install --no-cache-dir --upgrade pip setuptools wheel \
 
 COPY . .
 
+RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
+USER appuser
+
 # Set Python path to include /app
 ENV PYTHONPATH=/app
 

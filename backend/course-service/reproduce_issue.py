@@ -26,8 +26,8 @@ files = {
     'content_file': ('test_video.mp4', open('test_video.mp4', 'rb'), 'video/mp4')
 }
 
-# Replace with a valid token
-token = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI1MDdmMWY3N2JjZjg2Y2Q3OTk0MzkwMTEiLCJyb2xlIjoiaW5zdHJ1Y3RvciIsImVtYWlsIjoiaW5zdHJ1Y3RvckBleGFtcGxlLmNvbSIsImV4cCI6MTc3MDcyNjQ1MywiaWF0IjoxNzcwNjQwMDUzfQ.pc2t5OuAW8PJ_X_BPPg1tF3VrdJcvENmhrZ8roISTpA"
+# Replace with a valid token via TEST_JWT_TOKEN env var
+token = f"Bearer {os.getenv('TEST_JWT_TOKEN', 'YOUR_JWT_TOKEN_HERE')}"
 
 headers = {
     'Authorization': token
