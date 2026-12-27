@@ -15,6 +15,9 @@ spec:
       labels:
         app: learning-portal
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
       containers:
         - name: learning-portal
           securityContext:

@@ -73,6 +73,9 @@ spec:
         prometheus.io/port: "8080"
         prometheus.io/path: "/metrics"
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
       serviceAccountName: kube-state-metrics
       automountServiceAccountToken: true
       containers:
